@@ -13,6 +13,9 @@ material/.obsidian/workspace-mobile.json
 # SO / editor
 .DS_Store
 
+# Entorno de Python de esta máquina (lo crea scripts/entorno.py)
+.venv/
+
 # Jupyter
 .ipynb_checkpoints/
 

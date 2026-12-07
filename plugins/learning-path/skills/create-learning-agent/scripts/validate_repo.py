@@ -52,12 +52,12 @@ REQUIRED_FILES = [
     "ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb",
     "ejercicios/_plantilla/retroalimentacion.md",
     "ejercicios/_plantilla/enunciado.md", "labs/README.md",
-    "roadmap/nucleos.yaml",
+    "roadmap/nucleos.yaml", "entorno.json", "scripts/entorno.py",
 ]
 TEMPLATE_NOTEBOOKS = ["ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb"]
 # Student zone: any change against --diff-base is an error, except the two
 # hybrid patterns checked semantically below.
-STUDENT_ZONE = ["roadmap/roadmap.yaml", "roadmap/nucleos.yaml", "docs/roadmap.md",
+STUDENT_ZONE = ["roadmap/roadmap.yaml", "roadmap/nucleos.yaml", "entorno.json", "docs/roadmap.md",
                 "material/fase-*/*.md", "material/sesiones/????-??-??.md",
                 "ejercicios/fase-*/**", "ejercicios/diagnostico/**",
                 "ejercicios/evaluaciones/**", "labs/*/**"]
@@ -316,6 +316,35 @@ def check_nucleos(repo, topics):
     return len(ids)
 
 
+def check_entorno(repo):
+    """entorno.json: what scripts/entorno.py checks and installs on any machine."""
+    p = repo / "entorno.json"
+    if not p.exists():
+        return
+    try:
+        cfg = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        err(f"entorno.json no parsea: {e}")
+        return
+    if PLACEHOLDER_RE.search(p.read_text(encoding="utf-8")):
+        err("entorno.json: placeholders sin sustituir")
+    if not re.match(r"^>=\s*3\.\d+", str(cfg.get("python", ""))):
+        err(f"entorno.json: python debe ser '>=3.X' (es {cfg.get('python')!r})")
+    if not cfg.get("kernel"):
+        err("entorno.json: falta 'kernel'")
+    if not isinstance(cfg.get("paquetes"), list) or not all(isinstance(x, str) and x.strip() for x in cfg.get("paquetes", [])):
+        err("entorno.json: 'paquetes' debe ser una lista de specs de pip")
+    tools = cfg.get("herramientas")
+    if not isinstance(tools, list):
+        err("entorno.json: 'herramientas' debe ser una lista")
+        return
+    for t in tools:
+        if not isinstance(t, dict) or not t.get("nombre") or not t.get("comando"):
+            err(f"entorno.json: herramienta sin 'nombre' o 'comando': {t!r}")
+        elif t.get("desde") and not re.match(r"^f\d+$", str(t["desde"])):
+            err(f"entorno.json: herramienta {t['nombre']}: 'desde' debe ser f<n> (es {t['desde']!r})")
+
+
 def check_manifest(repo, version):
     p = repo / "state/agente.json"
     if not p.exists():
@@ -488,6 +517,7 @@ def main():
     topics = check_roadmap(repo)
     n_nucleos = check_nucleos(repo, topics) or 0
     check_template_notebooks(repo)
+    check_entorno(repo)
     check_manifest(repo, expected_version(args.version))
     check_seed_notes(repo, topics, progress)
     check_placeholders(repo)

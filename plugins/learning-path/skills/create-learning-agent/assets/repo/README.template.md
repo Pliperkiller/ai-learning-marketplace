@@ -6,7 +6,7 @@ Repo-tutor personal: Claude Code actúa como tutor de {{TEMA}} siguiendo el road
 
 - Git y un repo privado (GitHub/GitLab)
 - Claude Code — funciona en la terminal y en VS Code: https://docs.claude.com/en/docs/claude-code/overview
-- Jupyter para abrir notebooks (VS Code con la extensión de Jupyter, o `jupyter lab`) y los paquetes `nbformat` y `nbclient`: las evaluaciones y algunas lecciones son notebooks. `/setup` lo verifica
+- Python 3.10 o más reciente. Todo lo demás de Python (Jupyter incluido) lo instala el tutor en la `.venv` del repo con `scripts/entorno.py`
 - {{REQUISITOS_EXTRA}}
 
 ## Instalación (una sola vez)
@@ -38,6 +38,8 @@ claude
 ```
 
 Al correr `/end-sesion`, el tutor actualiza el estado, escribe apuntes y bitácora, y hace **commit + push** por ti. En otro PC: clonar, `git pull`, `/start-sesion`, y sigues exactamente donde ibas.
+
+Al inicio de cada conversación el tutor corre `scripts/entorno.py`: crea la `.venv` si no existe, instala lo que falte de `entorno.json`, registra el kernel de Jupyter y verifica las herramientas del sistema (git, Docker...). Lo que no se puede instalar solo (un programa del sistema) te lo explica y no arranca la sesión hasta que esté. Cada librería nueva que introduce una lección queda en `entorno.json`, así que el otro PC la instala sola la próxima vez.
 
 ### Núcleos y evaluaciones
 
@@ -77,6 +79,8 @@ La primera sesión de cada fase nueva es distinta: es el **gate de entrada**. En
 ```
 tutor-{{SLUG}}/
 ├── CLAUDE.md              # instrucciones del tutor (se cargan solas)
+├── entorno.json           # lo que el repo necesita en cualquier PC (paquetes, kernel, herramientas)
+├── scripts/entorno.py     # lo verifica e instala en .venv (la .venv no se versiona)
 ├── roadmap/
 │   ├── roadmap.yaml       # currículo estructurado ({{N_TOPICOS}} tópicos, {{N_FASES}} fases)
 │   └── nucleos.yaml       # tópicos agrupados en núcleos de evaluación

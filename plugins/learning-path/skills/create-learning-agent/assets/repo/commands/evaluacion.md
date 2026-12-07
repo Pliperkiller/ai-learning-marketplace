@@ -1,7 +1,7 @@
 ---
 description: Evaluación del núcleo actual — examen de 1 h en notebook + 15 min de entrega, calificado de 0 a 5 (se cierra con /end-sesion)
 ---
-Ejecuta el protocolo /evaluacion definido en CLAUDE.md, en orden: preparación → examen → arranque del tiempo → silencio de contenido durante el examen → aviso a los 60 min → entrega → calificación → retroalimentación.
+Ejecuta el protocolo /evaluacion definido en CLAUDE.md, en orden: entorno (`python3 scripts/entorno.py` hasta "Todo listo.") → preparación → examen → arranque del tiempo → silencio de contenido durante el examen → aviso a los 60 min → entrega → calificación → retroalimentación.
 
 Argumentos: $ARGUMENTS
 - Vacío: evalúa el núcleo actual (el primero de `roadmap/nucleos.yaml` sin aprobar). Si no está listo (algún tópico sin llegar a `aprendido`, o refuerzo con sesiones pendientes), di qué falta y no examines.

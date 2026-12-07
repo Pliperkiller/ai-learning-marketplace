@@ -8,6 +8,25 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.1 — 2026-12-07
+
+**Cambios**
+- **Entorno reproducible en cualquier PC.** `entorno.json` (nuevo, en la raíz) declara la versión mínima de Python, los paquetes de pip, el kernel de Jupyter del repo y las herramientas del sistema (con `desde: fN` para las que se usan en fases futuras). `scripts/entorno.py` (nuevo, solo librería estándar, corre en un PC recién clonado) lo verifica al inicio de CADA conversación: crea `.venv` si falta o está rota, instala los paquetes del motor (jupyter, nbformat, nbclient, ipykernel, pyyaml) y los de `entorno.json` que falten o no cumplan su versión, registra el kernel en esa máquina apuntando a la `.venv`, y comprueba las herramientas. Reporta `OK` / `INSTAL` / `LUEGO` / `FALTA` y sale con 1 si algo necesita a una persona. Motivo: el repo se clona en varios PCs y las sesiones fallaban a mitad de camino por una librería instalada solo en el otro.
+- `CLAUDE.md`: paso de entorno en "Al inicio de CUALQUIER conversación" (mientras haya un `FALTA` no se abre `/start-sesion` ni `/evaluacion`), sección nueva "Entorno: el repo funciona en cualquier PC" (todo Python corre con la `.venv`; cada librería o herramienta nueva se registra en `entorno.json` antes de usarla, y `/end-sesion` la commitea), los notebooks llevan en `kernelspec` el kernel del repo, y una regla nueva en "Lo que NUNCA haces".
+- `/setup` corre el script en vez de pedir instalaciones a mano; `/start-sesion` y `/evaluacion` lo corren antes de empezar. `README.md`: requisitos reducidos a Git, Claude Code y Python 3.10+. `.gitignore`: `.venv/`.
+- `scripts/validate_repo.py` exige `entorno.json` (schema: `python`, `kernel`, `paquetes`, `herramientas` con `nombre` y `comando`, `desde` con forma `f<n>`) y `scripts/entorno.py`. `entorno.json` pasa a la zona del estudiante; `scripts/entorno.py` es motor.
+
+**Huellas**: existen `entorno.json` y `scripts/entorno.py`. Desde 3.0 manda el manifest: esto es solo respaldo.
+
+**Migración desde 4.0**
+- `crear` `scripts/entorno.py` (motor).
+- `crear` `entorno.json` desde `entorno.template.json` con las reglas de §3.5 del protocolo: `kernel` = `tutor-<SLUG>`, `paquetes` = las librerías de pip de las fases ya recorridas hasta `posicion_actual`, `herramientas` = git más los programas del sistema que pide el roadmap, cada uno con `desde` = primera fase que lo usa. Va completo en el plan para que el estudiante lo corrija; una vez creado es zona del estudiante.
+- `reemplazar` `CLAUDE.md`, `README.md`, `.gitignore` (añade `.venv/`), `.claude/commands/setup.md`, `start-sesion.md`, `evaluacion.md`, `upgrade-agent.md`.
+- `state/progress.json`: sin cambios de schema (sigue en v4) y sin tocar ningún dato.
+- Tras commitear el upgrade, corre `scripts/entorno.py` (`.venv/` está ignorada, no entra al commit) para dejar lista la máquina actual, y dile al estudiante que en cualquier PC donde clone el repo el tutor hará lo mismo al inicio de la conversación.
+
+---
+
 ## 4.0 — 2026-12-07
 
 **Cambios**

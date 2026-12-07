@@ -1,0 +1,18 @@
+{
+  "python": ">=3.10",
+  "kernel": "tutor-{{SLUG}}",
+  "paquetes": [],
+  "herramientas": [
+    {
+      "nombre": "git",
+      "comando": "git --version",
+      "como_instalar": "https://git-scm.com/downloads"
+    }
+  ],
+  "_reglas": [
+    "Lo que el repo necesita en cualquier PC. scripts/entorno.py lo verifica e instala al inicio de cada conversación con el tutor",
+    "paquetes: specs de pip (p. ej. \"pandas\", \"pydantic>=2\") que se instalan en .venv. Los del motor (jupyter, nbformat, nbclient, ipykernel, pyyaml) ya los pone el script: no se listan aquí",
+    "herramientas: programas del sistema que no se instalan con pip, {nombre, comando de verificación, como_instalar, desde (opcional: fase desde la que se exigen, p. ej. f6)}",
+    "El tutor añade aquí cada librería o herramienta en la misma sesión en que la introduce, antes de usarla: lo que no está en este archivo no existe en el otro PC"
+  ]
+}
