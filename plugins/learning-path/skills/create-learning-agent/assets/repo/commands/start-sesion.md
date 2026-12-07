@@ -14,6 +14,8 @@ Argumentos: $ARGUMENTS
 - Último núcleo de la fase aprobado → capstone de la fase.
 - Si no → lección del siguiente tópico del núcleo.
 
+Antes de todo, `python3 scripts/entorno.py` (en Windows `py scripts\entorno.py`): si reporta `FALTA`, resuélvelo con el estudiante antes de abrir la sesión. Si la lección de hoy introduce una librería o herramienta nueva, regístrala en `entorno.json` y vuelve a correr el script antes de usarla.
+
 Si hay cambios sin commit de una sesión anterior, ejecuta primero el protocolo /end-sesion sobre ellos. Si hay una evaluación sin cerrar (carpeta de intento con `tiempos.json` y sin `retroalimentacion.md`), retómala con el protocolo /evaluacion.
 
 La teoría del tópico del día no va en el chat: escríbela en `ejercicios/fase-N/<topic_id>/leccion.md` o `leccion.ipynb` (formatos en `ejercicios/_plantilla/`; notebook cuando el tópico se aprende ejecutando Python, markdown cuando vive en terminal o configuración) asumiendo cero conocimiento previo — sin saltar pasos, definiendo cada término y explicando cada línea de la demo — y en el chat solo pide leerla y responder las preguntas ahí mismo.

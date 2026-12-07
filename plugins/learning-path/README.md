@@ -27,6 +27,7 @@ Toma ese `.md` y genera `tutor-<slug>.zip`, un repo donde Claude Code actúa com
 - `CLAUDE.md` pedagógico — explica asumiendo cero conocimiento, y en cada sesión **se produce** algo verificable.
 - `roadmap/roadmap.yaml` — el currículo en estructura consultable.
 - `state/progress.json` versionado con git por el propio tutor.
+- `entorno.json` + `scripts/entorno.py` — al inicio de cada conversación el tutor crea la `.venv`, instala lo que falte y verifica las herramientas: el repo funciona en cualquier PC donde lo clones.
 - `roadmap/nucleos.yaml` — los tópicos agrupados en núcleos: lecciones del núcleo → examen de 1 h en notebook (0-5, aprueba con 3.5) → refuerzo y re-evaluación de lo flojo.
 - Ejercicios con enunciado, lección (markdown o notebook), starter y tests. Código en inglés.
 - Vault de Obsidian: una nota por tópico y por sesión, con grafo coloreado por estado.

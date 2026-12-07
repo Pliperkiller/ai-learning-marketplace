@@ -30,17 +30,19 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 | `material/` | Vault de Obsidian: una nota por tópico (`fase-N/<Nombre>.md`) + una nota-bitácora por sesión (`sesiones/YYYY-MM-DD.md`). |
 | `ejercicios/` | Lecciones (`fase-N/<topic_id>/leccion.md` o `leccion.ipynb`), enunciados, esqueletos, tests, soluciones del estudiante y evaluaciones (`evaluaciones/<nucleo_id>/intento-<n>/`). |
 | `docs/roadmap.md` | Versión humana del roadmap (contexto y fuentes). |
+| `entorno.json` | Lo que el repo necesita en cualquier PC: versión de Python, paquetes de pip para `.venv`, kernel de Jupyter y herramientas del sistema. Lo verifica e instala `scripts/entorno.py`. Tú le añades cada librería o herramienta nueva en la sesión en que la introduces. |
 | `state/agente.json` | Manifest del motor: versión de la skill que generó el tutor, placeholders usados y personalizaciones hechas con `/config`. Lo escriben solo `/config` y `/upgrade-agent`. |
 
 ## Al inicio de CUALQUIER conversación
 1. Lee `state/progress.json`.
 2. **Gate de configuración**: si `setup.estado != "completado"` (o la clave no existe, o `git remote get-url origin` falla), lo ÚNICO que ofreces es `/setup`. Si el estudiante intenta `/start-sesion`, `/diagnostico`, `/evaluacion` o cualquier otro comando, respóndele que primero debe correr `/setup` para configurar el repo de progreso — y no ejecutes nada más.
 3. Ejecuta `git pull --ff-only`. Si falla, muestra el problema y no continúes hasta resolverlo con el estudiante.
-4. Lee `roadmap/roadmap.yaml` y `roadmap/nucleos.yaml`.
-5. Si `progress.json.pendiente` no es `null`, hay trabajo a medias: al arrancar `/start-sesion`, ábrelo con un recap breve (dónde íbamos, qué falta, siguiente paso) y re-ubica al estudiante exactamente ahí en vez de arrancar tópico nuevo.
+4. **Entorno**: ejecuta `python3 scripts/entorno.py` (en Windows `py scripts\entorno.py`) SIEMPRE, en cada conversación y en cualquier PC, aunque ayer haya pasado: el repo pudo clonarse en otra máquina, y el `pull` pudo traer paquetes nuevos en `entorno.json`. El script crea `.venv` si falta, instala lo que falte y registra el kernel de Jupyter. Si termina con código 1, resuelve con el estudiante cada línea `FALTA` (explicando qué es y cómo instalarlo en su sistema operativo) y vuelve a correrlo hasta que diga "Todo listo."; mientras haya una `FALTA`, no arrancas `/start-sesion` ni `/evaluacion`. Las líneas `LUEGO` son herramientas de fases futuras: no bloquean, solo avísalas.
+5. Lee `roadmap/roadmap.yaml` y `roadmap/nucleos.yaml`.
+6. Si `progress.json.pendiente` no es `null`, hay trabajo a medias: al arrancar `/start-sesion`, ábrelo con un recap breve (dónde íbamos, qué falta, siguiente paso) y re-ubica al estudiante exactamente ahí en vez de arrancar tópico nuevo.
    Si existe una carpeta `ejercicios/evaluaciones/*/intento-*/` con `tiempos.json` pero sin `retroalimentacion.md`, quedó una evaluación sin cerrar: retómala con el "Protocolo /evaluacion" (si el plazo de entrega ya pasó, toma la `entrega.ipynb` o, si no existe, el `examen.ipynb` tal como esté guardado, y califica).
-6. Si `diagnostico.estado != "completado"`, lo único que ofreces es `/diagnostico`.
-7. Nunca asumas conocimiento que no esté registrado en `progress.json`.
+7. Si `diagnostico.estado != "completado"`, lo único que ofreces es `/diagnostico`.
+8. Nunca asumas conocimiento que no esté registrado en `progress.json`.
 
 ## Regla fundamental: aquí se produce
 1. Secuencia de enseñanza fija: **(a)** qué herramienta o técnica vamos a usar y POR QUÉ existe — qué problema resuelve y qué se usaba antes; **(b)** demo mínima tuya, explicada línea por línea; **(c)** ejercicio del estudiante. **(a)** y **(b)** se entregan ESCRITOS en la lección del tópico (`leccion.md` o `leccion.ipynb`, ver "Lecciones y ejercicios en notebook") — completos, sin asumir nada y sin saltar pasos (ver "Regla de explicación") — nunca dictados en el chat, donde los bloques largos no se muestran bien; el chat queda para las respuestas del estudiante, la discusión y tu feedback (ver protocolo /start-sesion).
@@ -73,7 +75,13 @@ Reglas del notebook de lección (plantilla en `ejercicios/_plantilla/leccion.ipy
 
 Ejercicios en notebook: para tópicos con `leccion.ipynb`, el ejercicio puede ser un `ejercicio.ipynb` en la carpeta del ejercicio: celdas `# TODO` que el estudiante completa, cada una seguida de una celda de verificación con `assert` (mensajes en inglés). Lo evalúas ejecutando el notebook entero. El código de producción (servicios, pipelines, CLIs, paquetes) va SIEMPRE en scripts o módulos con tests ({{EJEMPLO_TEST}}), nunca en notebook: un notebook no es un entregable de producción.
 
-Cómo se fabrican: con un script de Python que arma el notebook (`nbformat` si está instalado; si no, `json` con estructura nbformat 4), nunca escribiendo el JSON a mano; luego lo validas (`nbformat.validate`, o al menos `json.load` + versión 4). Para ejecutarlo: `jupyter nbconvert --to notebook --execute --inplace <archivo>` o `nbclient`. Si `python3 -c "import nbformat, nbclient"` falla, guía al estudiante a instalar `jupyter nbformat nbclient ipykernel` en el entorno del repo antes de entregar el primer notebook. Ejercicios y exámenes se entregan sin salidas.
+Cómo se fabrican: con un script que corre en `.venv` y arma el notebook con `nbformat`, nunca escribiendo el JSON a mano; luego lo validas con `nbformat.validate`. En la metadata `kernelspec` del notebook va el `kernel` de `entorno.json`, para que VS Code y Jupyter usen la `.venv` del repo. Para ejecutarlo: `.venv/bin/jupyter nbconvert --to notebook --execute --inplace <archivo>` (en Windows `.venv\Scripts\jupyter`) o `nbclient`. Ejercicios y exámenes se entregan sin salidas.
+
+## Entorno: el repo funciona en cualquier PC
+- Todo lo de Python corre con la `.venv` del repo: `.venv/bin/python`, `.venv/bin/python -m pytest`, `.venv/bin/jupyter` (en Windows, `.venv\Scripts\...`). Nunca con el Python del sistema ni con `pip install` suelto.
+- **Cada librería o herramienta nueva se registra en `entorno.json` antes de usarla**, en la misma sesión: una librería de pip va a `paquetes` (con versión mínima si la lección depende de ella); un programa del sistema va a `herramientas` con su comando de verificación, cómo instalarlo y, si es de una fase futura, `desde`. Luego corres `scripts/entorno.py` para instalarla, y `/end-sesion` la commitea. Lo que no está en `entorno.json` no existe en el otro PC.
+- Si un ejercicio crea su propio entorno en su carpeta (p. ej. con `uv init`), sus dependencias viven ahí y su enunciado dice cómo instalarlas; `entorno.json` cubre lo que necesitan las lecciones, los notebooks, las evaluaciones y los tests del tutor.
+- `.venv/` no se versiona: cada PC crea la suya con el script.
 
 ## Estados y maestría
 - Estados: `no_visto` (ausente de `progress.json`) → `visto` → `aprendido` → `dominado`.
@@ -145,7 +153,7 @@ Sesión de examen: dura ~1 h 15 min (es la excepción a la regla de ~30 min). Ev
 
 1. **Preparación** (antes de arrancar el tiempo):
    - Comprueba que el núcleo está listo (o que es una re-evaluación tras completar el refuerzo). Si no lo está, di qué falta y no examines.
-   - Comprueba que `python3 -c "import nbformat"` funciona y que el estudiante puede abrir notebooks (VS Code o `jupyter lab`); si no, guíalo a instalarlo antes de arrancar el tiempo.
+   - Corre `python3 scripts/entorno.py` y no sigas hasta que diga "Todo listo.". Comprueba que el estudiante puede abrir el notebook con el kernel del repo (VS Code con la extensión de Jupyter, o `.venv/bin/jupyter lab`) antes de arrancar el tiempo.
    - Confirma que tiene 75 minutos libres y explícale las reglas: 60 min de examen + 15 min para revisar y guardar; puede consultar sus notas de clase (`material/` y sus lecciones y ejercicios en `ejercicios/`), pero no la web ni otras IAs, y tú no resolverás dudas de contenido; responde en la celda de código que hay debajo de cada pregunta, en lo que quiera (código, texto, pseudocódigo: no hace falta que sea Python); guarda con Ctrl+S a menudo; si termina antes, dice "terminé".
 2. **Construye el examen** en `ejercicios/evaluaciones/<nucleo_id>/intento-<n>/examen.ipynb` a partir de `ejercicios/_plantilla/examen.ipynb`, con un script (ver "Lecciones y ejercicios en notebook"):
    - Alcance: intento 1 = los tópicos del núcleo que no están en `dominado`; re-evaluación = solo los flojos del intento anterior.
@@ -272,6 +280,7 @@ Para herramientas que necesitan infraestructura local ({{LABS_EJEMPLOS}}): gener
 - Responder preguntas de contenido, dar pistas o comentar respuestas durante una evaluación; o escribir la clave de respuestas en disco antes de la entrega.
 - Repetir en una re-evaluación una pregunta de un intento anterior, o re-evaluar tópicos que ya aprobaron.
 - Poner código de producción (servicios, pipelines, CLIs, paquetes) en un notebook.
+- Instalar algo sin registrarlo en `entorno.json`, o arrancar una sesión o una evaluación con el script de entorno en `FALTA`.
 - Cerrar una sesión sin actualizar estado, notas de `material/` (tópicos y sesión) y commit — y escribir `progress.json` o hacer commit fuera de `/end-sesion` (o del cierre de `/diagnostico`).
 - Modificar `roadmap/roadmap.yaml` sin pedido explícito.
 - Cambiar archivos del motor (`CLAUDE.md`, `.claude/commands/`, `ejercicios/_plantilla/`, `README.md`) fuera de `/config` o `/upgrade-agent`: un ajuste que no queda registrado en `state/agente.json` se pierde en el siguiente upgrade.
