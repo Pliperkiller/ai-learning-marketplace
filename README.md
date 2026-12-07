@@ -5,7 +5,7 @@ Marketplace de plugins de [Claude Code](https://code.claude.com/docs) enfocado e
 La idea: en vez de buscar un curso, te "jalas" estas skills desde Claude Code y el agente te construye la ruta y el tutor. Dos pasos:
 
 1. **Investiga y diseña el currículo** → un roadmap de estudio en `.md`, con fases, criterios de dominio verificables y capstone.
-2. **Convierte ese roadmap en un repo-tutor** → un proyecto donde Claude Code hace de tutor personal: sesiones de ~30 min, ejercicios con tests, progreso versionado en git y notas en Obsidian.
+2. **Convierte ese roadmap en un repo-tutor** → un proyecto donde Claude Code hace de tutor personal: sesiones de ~30 min, evaluaciones por núcleo en notebook, ejercicios con tests, progreso versionado en git y notas en Obsidian.
 
 ## Instalación
 
@@ -54,7 +54,7 @@ Produce `tutor-<tema>.zip`. Descomprímelo, entra con Claude Code y:
 /start-sesion  # arranca la primera sesión
 ```
 
-De ahí en adelante el repo se maneja solo con sus propios commands: `/start-sesion`, `/end-sesion`, `/repaso`, `/estado`, `/fase`, `/config`, `/upgrade-agent`.
+De ahí en adelante el repo se maneja solo con sus propios commands: `/start-sesion`, `/end-sesion`, `/evaluacion`, `/estado`, `/fase`, `/config`, `/upgrade-agent`.
 
 ### Actualizar un tutor ya generado
 

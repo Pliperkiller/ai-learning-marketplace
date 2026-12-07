@@ -4,7 +4,8 @@ description: Resumen de progreso (solo lectura)
 Lee `state/progress.json` y `roadmap/roadmap.yaml` y muestra:
 - Estado del diagnóstico, nivel global y posición actual
 - Tabla por fase: nivel (nulo/bajo/medio/alto/experto) · dominados / aprendidos / vistos / total de tópicos
-- Repasos vencidos hoy
+- Núcleo actual: nombre, cuántos de sus tópicos están en `aprendido` o mejor, si está listo para `/evaluacion` o en refuerzo (sesiones hechas de las planeadas), y la última nota obtenida
+- Núcleos anteriores sin evaluar (tópicos en `aprendido` que nunca pasaron por evaluación): lístalos con su id para `/evaluacion <id>`
 - Sesiones completadas y fecha de la última
 - Sugerencia concreta para la próxima sesión
 

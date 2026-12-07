@@ -8,6 +8,32 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.0 — 2026-12-07
+
+**Cambios**
+- **Evaluación por núcleo en lugar de repetición espaciada.** Los tópicos de cada fase se agrupan en núcleos de 2-4 tópicos consecutivos (`roadmap/nucleos.yaml`, nuevo). Ciclo: lecciones del núcleo → examen de 60 min + 15 de entrega en notebook → si todos los tópicos sacan ≥ 3.5 (escala 0-5) el núcleo se aprueba; si no, sesiones de refuerzo de los tópicos flojos y re-evaluación solo de esos. El núcleo siguiente queda bloqueado hasta aprobar el actual. Desaparecen los repasos al inicio de cada sesión, `next_review` y los intervalos 2/7/21 días. Motivo: los repasos sueltos de 5 minutos no daban evidencia de dominio; un examen por bloque sí, y el refuerzo se concentra donde hay hueco.
+- `dominado` cambia de significado: se gana aprobando la evaluación del núcleo con ≥ 3.5 en ese tópico (o con `experto` en el diagnóstico), no superando una review. Efecto de la nota: ≥ 3.5 → `dominado`; 2.0-3.4 → sigue `aprendido`, flojo, 1 sesión de refuerzo; < 2.0 → baja a `visto`, flojo, 2 sesiones. Tras 3 intentos fallidos de un núcleo el tutor para y replantea con el estudiante; la nota de aprobación no se baja nunca.
+- Rúbrica 0-5 por pregunta que califica comprensión: un error de sintaxis o de ejecución con razonamiento correcto es un 3 o un 4, y una respuesta en texto o pseudocódigo vale si demuestra la idea.
+- **Protocolo /evaluacion** (nuevo command `/evaluacion`, que reemplaza a `/repaso`): el tutor arma `ejercicios/evaluaciones/<nucleo_id>/intento-<n>/examen.ipynb` (2-4 preguntas por tópico, celda de respuesta debajo de cada una), registra el reloj en `tiempos.json`, programa en segundo plano el aviso de los 60 min (tarea programada de la sesión o `sleep` en bash en segundo plano) y otro de 15 min, guarda silencio de contenido durante el examen, toma la copia `entrega.ipynb` al cerrar (por tiempo o porque el estudiante dice "terminé"), califica y deja `retroalimentacion.md` con la respuesta correcta explicada de cada pregunta. La clave no toca el disco antes de la entrega. Examen con notas de clase permitidas; web y otras IAs no.
+- **Lecciones en notebook**: la lección de un tópico puede ser `leccion.ipynb` cuando se aprende ejecutando Python (matemáticas, estadística, modelos, datos), con una celda markdown (fórmulas en LaTeX) antes de cada celda de código, celdas de "predice antes de ejecutar" y una celda final "Mis notas" del estudiante; se entrega ejecutada y sin errores. Sigue siendo `leccion.md` cuando el trabajo vive en terminal o configuración. Los ejercicios de esos tópicos pueden ser `ejercicio.ipynb` con celdas `# TODO` y verificaciones `assert`; el código de producción sigue en scripts con tests.
+- `state/progress.json` sube a schema v4: clave `nucleos` (`{nucleo_id: {estado, intentos, refuerzo}}`) y `nota` por tópico. `/end-sesion` es quien escribe el resultado de una evaluación y el plan de refuerzo.
+- Plantillas nuevas en `ejercicios/_plantilla/`: `leccion.ipynb`, `examen.ipynb`, `retroalimentacion.md`. Carpeta nueva `ejercicios/evaluaciones/`.
+- `/start-sesion` decide el tipo de sesión por el núcleo actual (lección, refuerzo, aviso de evaluación o capstone); `/end-sesion`, `/estado`, `/fase` y `/config` se adaptan; `/setup` verifica Jupyter (`nbformat`, `nbclient`); el gate de fase ya no escribe `next_review` y un tópico en `saltar` se evalúa en su núcleo como cualquier otro.
+- `scripts/validate_repo.py` exige `roadmap/nucleos.yaml` (cobertura, una fase por núcleo, tópicos consecutivos, orden), la clave `nucleos` con estados y notas válidos, `/evaluacion`, las plantillas nuevas (notebooks nbformat 4), y marca como error un `.claude/commands/repaso.md` superviviente. `roadmap/nucleos.yaml` y `ejercicios/evaluaciones/**` pasan a la zona del estudiante.
+
+**Huellas**: existe `.claude/commands/evaluacion.md` y no existe `repaso.md`; `state/progress.json` tiene `nucleos` y `version: 4`; existe `roadmap/nucleos.yaml`. Desde 3.0 manda el manifest: estas huellas son solo respaldo.
+
+**Migración desde 3.2**
+- `crear` `roadmap/nucleos.yaml`, derivado de `roadmap/roadmap.yaml` con las reglas de `references/roadmap-yaml-spec.md`. Es la única creación en zona del estudiante y va completa en el plan (núcleo, tópicos, foco) para que el estudiante la corrija antes de aprobar. El validador la reporta como aviso de archivo nuevo, no como error.
+- `crear` `.claude/commands/evaluacion.md`, `ejercicios/_plantilla/leccion.ipynb`, `ejercicios/_plantilla/examen.ipynb`, `ejercicios/_plantilla/retroalimentacion.md`, `ejercicios/evaluaciones/.gitkeep`.
+- `eliminar` `.claude/commands/repaso.md`. Si una personalización de `/config` tocaba `/repaso` o la repetición espaciada, es **conflicto**: el plan lo explica y el estudiante decide (lo normal es descartarla, porque el mecanismo desaparece).
+- `reemplazar` `CLAUDE.md`, `README.md`, `.gitignore` (añade `.ipynb_checkpoints/`), `ejercicios/README.md`, `material/sesiones/_plantilla.md`, `.claude/commands/start-sesion.md`, `end-sesion.md`, `estado.md`, `fase.md`, `config.md`, `setup.md`, `upgrade-agent.md`.
+- `state/progress.json`: `añadir clave` `nucleos: {}`; `version` (→ 4) y `_reglas` se reemplazan por los del asset. **Ningún dato del estudiante se toca**: los `next_review` existentes dentro de `topicos` se quedan como historia (el tutor los ignora) y no se añade `nota` a tópicos ya existentes (ausente equivale a `null`). Lo mismo con `repaso_proximo` en el frontmatter de las notas, si existe.
+- **Sin evaluación retroactiva obligatoria**: un núcleo con todos sus tópicos en `dominado` cuenta como aprobado sin entrada en `nucleos`. Los núcleos anteriores al de `posicion_actual` que tengan tópicos solo en `aprendido` quedan "sin evaluar": no bloquean nada, `/estado` los lista y el estudiante puede presentarlos cuando quiera con `/evaluacion <nucleo_id>`. El núcleo de `posicion_actual` sigue el flujo nuevo: sus tópicos ya en `aprendido` esperan a los demás, y al completarse viene su evaluación. Dilo en el plan.
+- Jupyter: el upgrade no instala software. El plan avisa que las evaluaciones necesitan `jupyter`, `nbformat`, `nbclient` e `ipykernel`, y la primera `/evaluacion` lo comprueba antes de arrancar el tiempo.
+
+---
+
 ## 3.2 — 2026-09-24
 
 **Cambios**

@@ -6,6 +6,7 @@ Repo-tutor personal: Claude Code actúa como tutor de {{TEMA}} siguiendo el road
 
 - Git y un repo privado (GitHub/GitLab)
 - Claude Code — funciona en la terminal y en VS Code: https://docs.claude.com/en/docs/claude-code/overview
+- Jupyter para abrir notebooks (VS Code con la extensión de Jupyter, o `jupyter lab`) y los paquetes `nbformat` y `nbclient`: las evaluaciones y algunas lecciones son notebooks. `/setup` lo verifica
 - {{REQUISITOS_EXTRA}}
 
 ## Instalación (una sola vez)
@@ -38,6 +39,23 @@ claude
 
 Al correr `/end-sesion`, el tutor actualiza el estado, escribe apuntes y bitácora, y hace **commit + push** por ti. En otro PC: clonar, `git pull`, `/start-sesion`, y sigues exactamente donde ibas.
 
+### Núcleos y evaluaciones
+
+Los tópicos de cada fase están agrupados en **núcleos** de 2-4 tópicos (`roadmap/nucleos.yaml`). Recibes las lecciones del núcleo y, cuando todos sus tópicos están aprendidos, presentas una **evaluación**:
+
+```
+lecciones del núcleo → /evaluacion (60 min + 15 para entregar)
+   ├─ todos los tópicos ≥ 3.5 → núcleo aprobado → siguiente núcleo
+   └─ algún tópico < 3.5 → sesiones de refuerzo → re-evaluación solo de esos tópicos
+```
+
+- El examen es un notebook que arma el tutor: respondes en la celda que hay debajo de cada pregunta, en código, texto o pseudocódigo. Puedes consultar tus notas de clase; la web y otras IAs no.
+- El tutor programa un aviso a la hora; desde ahí tienes 15 minutos para revisar y guardar (Ctrl+S). Si terminas antes, dile "terminé".
+- Cada pregunta se califica de 0 a 5 y cuenta la comprensión, no solo la respuesta exacta. Un tópico se aprueba con **3.5**; el núcleo, cuando todos sus tópicos aprueban. La retroalimentación queda en `ejercicios/evaluaciones/<núcleo>/intento-<n>/retroalimentacion.md`.
+- No hay repasos al inicio de cada sesión, y no se abre el núcleo siguiente hasta aprobar el actual.
+
+### Gate de fase
+
 La primera sesión de cada fase nueva es distinta: es el **gate de entrada**. En vez de enseñarte, el tutor te pone un reto corto por tópico (10-15 min, sin lección previa) y decide con tu respuesta cuánta enseñanza necesitas: `saltar` lo que ya resuelves, `expres` una sola sesión donde falte una pieza, `completo` el flujo normal. Decir "esto ya lo sé" no salta el reto — la ruta se gana resolviendo, no declarando. Lo que el gate NO toca: los criterios de dominio y el capstone de la fase siguen siendo exactamente los mismos.
 
 ## Comandos
@@ -48,7 +66,7 @@ La primera sesión de cada fase nueva es distinta: es el **gate de entrada**. En
 | `/diagnostico` | Sesión 0: ubicarte en el roadmap |
 | `/start-sesion` | Abre una sesión de estudio de ~30 min (`/start-sesion <topic_id>` fuerza un tópico); si quedó trabajo a medias, lo retoma con recap |
 | `/end-sesion` | Cierra la sesión ahora mismo: estado, apuntes, bitácora, commit y push. Úsalo siempre al terminar, aunque el ejercicio quede a medias |
-| `/repaso` | Sesión corta (~15 min) solo de repasos vencidos |
+| `/evaluacion` | Examen del núcleo actual: notebook de 1 h + 15 min para entregar, calificado de 0 a 5 (`/evaluacion <núcleo>` para uno anterior sin evaluar). Se cierra con `/end-sesion` |
 | `/estado` | Resumen de progreso, solo lectura |
 | `/fase` | Estado de una fase (con la ruta que el gate asignó a cada tópico) + fecha tentativa de cierre según tu ritmo |
 | `/config` | Ajustar el tutor (commands, roadmap, reglas) y publicar el cambio |
@@ -59,7 +77,9 @@ La primera sesión de cada fase nueva es distinta: es el **gate de entrada**. En
 ```
 tutor-{{SLUG}}/
 ├── CLAUDE.md              # instrucciones del tutor (se cargan solas)
-├── roadmap/roadmap.yaml   # currículo estructurado ({{N_TOPICOS}} tópicos, {{N_FASES}} fases)
+├── roadmap/
+│   ├── roadmap.yaml       # currículo estructurado ({{N_TOPICOS}} tópicos, {{N_FASES}} fases)
+│   └── nucleos.yaml       # tópicos agrupados en núcleos de evaluación
 ├── docs/
 │   ├── roadmap.md         # versión humana del roadmap, con fuentes
 │   └── upgrades/          # historial de actualizaciones del tutor (un plan por upgrade)
@@ -70,8 +90,9 @@ tutor-{{SLUG}}/
 │   ├── .obsidian/         # config del vault (grafo coloreado por estado), versionada
 │   ├── fase-N/            # una nota por tópico, con wikilinks y frontmatter
 │   └── sesiones/          # una nota-bitácora por sesión (hubs del grafo)
-├── ejercicios/            # enunciados, esqueletos, tests y tus soluciones
-│   └── _plantilla/        # formato estándar de ejercicio
+├── ejercicios/            # lecciones (.md o .ipynb), enunciados, esqueletos, tests y tus soluciones
+│   ├── evaluaciones/      # un examen por núcleo e intento, con tu entrega y la retroalimentación
+│   └── _plantilla/        # formato estándar de lección, ejercicio y examen
 └── labs/                  # infraestructura local para ejercicios (si aplica)
 ```
 
@@ -101,8 +122,8 @@ Se actualiza el **motor** (commands, `CLAUDE.md`, plantillas, comportamientos) c
 ## Reglas del juego (resumen)
 
 - **Aquí se produce**: cada tópico exige trabajo tuyo; el tutor lo ejecuta o revisa — no acepta "ya lo hice".
-- La teoría no llega por el chat: cada tópico nuevo trae su `leccion.md` (contenido + preguntas). La lees en tu editor y respondes las preguntas en el chat.
+- La teoría no llega por el chat: cada tópico nuevo trae su lección (contenido + preguntas), en `leccion.md` o, si el tópico se aprende ejecutando Python, en `leccion.ipynb`. La lees en tu editor y respondes las preguntas en el chat.
 - Al entrar a una fase nueva el tutor te reta antes de enseñarte: lo que resuelvas se salta, lo que falles se enseña completo. El capstone de la fase no se salta nunca.
-- `dominado` solo se gana en una sesión **posterior**, superando recuperación activa sin ayuda.
+- `dominado` solo se gana aprobando la evaluación del núcleo con **3.5 o más** en ese tópico.
 - `state/progress.json` lo escribe únicamente el tutor, en `/end-sesion`.
 - Si pides la solución completa, el tópico no avanza esa sesión: te espera una variante del ejercicio.

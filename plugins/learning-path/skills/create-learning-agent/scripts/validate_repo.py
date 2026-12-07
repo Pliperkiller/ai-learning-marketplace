@@ -31,11 +31,15 @@ except ImportError:  # pragma: no cover
     print("ERROR: pyyaml is required: pip install pyyaml (add --break-system-packages if pip demands it)")
     sys.exit(1)
 
-COMMANDS = ["setup", "start-sesion", "end-sesion", "diagnostico", "repaso",
+COMMANDS = ["setup", "start-sesion", "end-sesion", "diagnostico", "evaluacion",
             "estado", "fase", "config", "upgrade-agent"]
+# Commands removed by a previous engine version: must not survive an upgrade.
+STALE_COMMANDS = {"break": "2.2", "sesion": "2.2", "repaso": "4.0"}
 TIPOS = {"codigo", "mixto", "conceptual"}
 GATE_ESTADOS = {"en_curso", "completado"}
 RUTAS = {"saltar", "expres", "completo"}
+NUCLEO_ESTADOS = {"en_curso", "refuerzo", "aprobado"}
+NUCLEO_ID_RE = re.compile(r"^f\d+\.n\d+$")
 PLACEHOLDER_KEYS = ["TEMA", "SLUG", "HERRAMIENTAS_EVAL", "EJEMPLO_TEST",
                     "LABS_EJEMPLOS", "REQUISITOS_EXTRA", "STACK_GITIGNORE"]
 REQUIRED_FILES = [
@@ -45,13 +49,18 @@ REQUIRED_FILES = [
     "material/README.md", "material/.obsidian/app.json", "material/.obsidian/graph.json",
     "material/sesiones/_plantilla.md",
     "ejercicios/README.md", "ejercicios/_plantilla/leccion.md",
+    "ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb",
+    "ejercicios/_plantilla/retroalimentacion.md",
     "ejercicios/_plantilla/enunciado.md", "labs/README.md",
+    "roadmap/nucleos.yaml",
 ]
+TEMPLATE_NOTEBOOKS = ["ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb"]
 # Student zone: any change against --diff-base is an error, except the two
 # hybrid patterns checked semantically below.
-STUDENT_ZONE = ["roadmap/roadmap.yaml", "docs/roadmap.md", "material/fase-*/*.md",
-                "material/sesiones/????-??-??.md", "ejercicios/fase-*/**",
-                "ejercicios/diagnostico/**", "labs/*/**"]
+STUDENT_ZONE = ["roadmap/roadmap.yaml", "roadmap/nucleos.yaml", "docs/roadmap.md",
+                "material/fase-*/*.md", "material/sesiones/????-??-??.md",
+                "ejercicios/fase-*/**", "ejercicios/diagnostico/**",
+                "ejercicios/evaluaciones/**", "labs/*/**"]
 HYBRID = ["state/progress.json", "material/fase-*/*.md"]
 PLACEHOLDER_RE = re.compile(r"\{\{[A-Z_]+\}\}")
 SANITIZE_RE = re.compile(r'[/\\:*?"<>|#^\[\]]')
@@ -102,9 +111,24 @@ def check_files(repo):
     for c in COMMANDS:
         if not (repo / ".claude/commands" / f"{c}.md").exists():
             err(f"falta .claude/commands/{c}.md")
-    for stale in ["break", "sesion"]:
+    for stale, since in STALE_COMMANDS.items():
         if (repo / ".claude/commands" / f"{stale}.md").exists():
-            err(f".claude/commands/{stale}.md no existe desde 2.2: debe eliminarse")
+            err(f".claude/commands/{stale}.md no existe desde {since}: debe eliminarse")
+
+
+def check_template_notebooks(repo):
+    """Notebook templates must be valid nbformat-4 JSON (no nbformat dependency needed)."""
+    for rel in TEMPLATE_NOTEBOOKS:
+        p = repo / rel
+        if not p.exists():
+            continue
+        try:
+            nb = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            err(f"{rel} no parsea como JSON: {e}")
+            continue
+        if nb.get("nbformat") != 4 or not isinstance(nb.get("cells"), list):
+            err(f"{rel}: no es un notebook nbformat 4 (falta nbformat=4 o la lista de cells)")
 
 
 def check_gates(data):
@@ -135,6 +159,35 @@ def check_gates(data):
                     f"(esperado: {' | '.join(sorted(RUTAS))})")
 
 
+def check_nucleos_state(data):
+    """progress.json nucleos: {nucleo_id: {estado, intentos, refuerzo}} with grades in 0-5."""
+    nucleos = data.get("nucleos")
+    if nucleos is None:
+        return
+    if not isinstance(nucleos, dict):
+        err("progress.json: nucleos debe ser un objeto {nucleo_id: {...}}")
+        return
+    for nid, n in nucleos.items():
+        if not isinstance(n, dict):
+            err(f"progress.json: nucleos.{nid} debe ser un objeto")
+            continue
+        if n.get("estado") not in NUCLEO_ESTADOS:
+            err(f"progress.json: nucleos.{nid}.estado inválido {n.get('estado')!r} "
+                f"(esperado: {' | '.join(sorted(NUCLEO_ESTADOS))})")
+        intentos = n.get("intentos", [])
+        if not isinstance(intentos, list):
+            err(f"progress.json: nucleos.{nid}.intentos debe ser una lista")
+            intentos = []
+        for it in intentos:
+            notas = (it or {}).get("notas") or {}
+            for tid, nota in notas.items():
+                if not isinstance(nota, (int, float)) or not 0 <= nota <= 5:
+                    err(f"progress.json: nucleos.{nid} intento {it.get('n')}: nota de {tid} fuera de 0-5 ({nota!r})")
+        ref = n.get("refuerzo")
+        if ref is not None and not (isinstance(ref, dict) and isinstance(ref.get("topicos"), dict)):
+            err(f"progress.json: nucleos.{nid}.refuerzo debe ser null o {{topicos: {{topic_id: sesiones}}, sesiones_hechas}}")
+
+
 def check_progress(repo, fresh):
     p = repo / "state/progress.json"
     if not p.exists():
@@ -144,7 +197,7 @@ def check_progress(repo, fresh):
     except json.JSONDecodeError as e:
         err(f"state/progress.json no parsea: {e}")
         return None
-    for key in ["setup", "diagnostico", "gates_fase", "topicos", "posicion_actual", "pendiente",
+    for key in ["setup", "diagnostico", "gates_fase", "nucleos", "topicos", "posicion_actual", "pendiente",
                 "fortalezas", "debilidades", "sesiones_completadas", "ultima_sesion", "_reglas"]:
         if key not in data:
             err(f"progress.json: falta la clave '{key}'")
@@ -156,6 +209,7 @@ def check_progress(repo, fresh):
         if key not in diag:
             err(f"progress.json: diagnostico.{key} ausente")
     check_gates(data)
+    check_nucleos_state(data)
     if fresh:
         if setup.get("estado") != "pendiente":
             err("--fresh: setup.estado debe ser 'pendiente'")
@@ -165,6 +219,8 @@ def check_progress(repo, fresh):
             err("--fresh: topicos debe estar vacío")
         if data.get("gates_fase"):
             err("--fresh: gates_fase debe estar vacío")
+        if data.get("nucleos"):
+            err("--fresh: nucleos debe estar vacío")
         if data.get("pendiente") is not None:
             err("--fresh: pendiente debe ser null")
     return data
@@ -205,6 +261,59 @@ def check_roadmap(repo):
         err(f"roadmap.yaml: meta.horas_totales_estimadas={meta.get('horas_totales_estimadas')} "
             f"pero la suma de fases es {total}")
     return topics
+
+
+def check_nucleos(repo, topics):
+    """roadmap/nucleos.yaml: every topic in exactly one nucleus, one phase per nucleus,
+    consecutive topics, nuclei in roadmap order."""
+    p = repo / "roadmap/nucleos.yaml"
+    if not p.exists() or not topics:
+        return
+    try:
+        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as e:
+        err(f"nucleos.yaml no parsea: {e}")
+        return
+    order = [t["id"] for _, t in topics]
+    index = {tid: i for i, tid in enumerate(order)}
+    phase_of = {t["id"]: fase for fase, t in topics}
+    seen, ids, last_end = {}, set(), -1
+    for n in data.get("nucleos") or []:
+        nid = n.get("id")
+        if not nid or not NUCLEO_ID_RE.match(str(nid)):
+            err(f"nucleos.yaml: id inválido {nid!r} (esperado f<n>.n<k>)")
+            continue
+        if nid in ids:
+            err(f"nucleos.yaml: id duplicado {nid}")
+        ids.add(nid)
+        for key in ["fase", "nombre", "foco", "topicos"]:
+            if not n.get(key):
+                err(f"nucleos.yaml: {nid} sin '{key}'")
+        tids = n.get("topicos") or []
+        unknown = [t for t in tids if t not in index]
+        for t in unknown:
+            err(f"nucleos.yaml: {nid} nombra un tópico inexistente {t}")
+        tids = [t for t in tids if t in index]
+        for t in tids:
+            if t in seen:
+                err(f"nucleos.yaml: {t} está en {seen[t]} y en {nid}")
+            seen[t] = nid
+            if phase_of[t] != n.get("fase"):
+                err(f"nucleos.yaml: {nid} es de {n.get('fase')} pero {t} es de {phase_of[t]}")
+        if not tids:
+            continue
+        pos = sorted(index[t] for t in tids)
+        if pos != list(range(pos[0], pos[0] + len(pos))) or [index[t] for t in tids] != pos:
+            err(f"nucleos.yaml: los tópicos de {nid} no son consecutivos en el orden del roadmap")
+        if pos[0] <= last_end:
+            err(f"nucleos.yaml: {nid} no sigue el orden del roadmap respecto al núcleo anterior")
+        last_end = max(last_end, pos[-1])
+        if len(tids) > 4:
+            warn(f"nucleos.yaml: {nid} tiene {len(tids)} tópicos (la regla es 2-4: difícilmente cabe en 60 min)")
+    for t in order:
+        if t not in seen:
+            err(f"nucleos.yaml: el tópico {t} no está en ningún núcleo")
+    return len(ids)
 
 
 def check_manifest(repo, version):
@@ -377,6 +486,8 @@ def main():
     check_files(repo)
     progress = check_progress(repo, args.fresh)
     topics = check_roadmap(repo)
+    n_nucleos = check_nucleos(repo, topics) or 0
+    check_template_notebooks(repo)
     check_manifest(repo, expected_version(args.version))
     check_seed_notes(repo, topics, progress)
     check_placeholders(repo)
@@ -390,7 +501,7 @@ def main():
     for e in errors:
         print(f"ERROR {e}")
     print(f"\n{len(errors)} errores, {len(warnings)} avisos — {len(topics)} tópicos, "
-          f"{len(COMMANDS)} commands esperados")
+          f"{n_nucleos} núcleos, {len(COMMANDS)} commands esperados")
     sys.exit(1 if errors else 0)
 
 

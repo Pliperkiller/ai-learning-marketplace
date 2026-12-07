@@ -14,4 +14,5 @@ Protocolo:
    - **URL o permisos** ("repository not found"): verificar la URL exacta, que el repo exista y que la cuenta autenticada tenga acceso.
    Tras cada corrección reintenta el push, hasta lograrlo o hasta que el estudiante decida parar.
 6. Con push exitoso: escribe en `state/progress.json` → `"setup": {"estado": "completado", "remote": "<url>", "completado_en": "<YYYY-MM-DD>"}`, luego `git add -A && git commit -m "setup: remoto configurado" && git push`.
-7. Cierra con: "Configuración lista. Corre `/diagnostico` para ubicarte en el roadmap."
+7. Verifica las herramientas de notebooks, que usan las lecciones de algunos tópicos y todas las evaluaciones: `python3 -c "import nbformat, nbclient"` y que el estudiante pueda abrir un `.ipynb` (VS Code con la extensión de Jupyter, o `jupyter lab`). Si falta algo, guíalo a instalar `jupyter nbformat nbclient ipykernel` (con el gestor de entornos del repo si lo hay, p. ej. `uv add --dev` o `pip install`) y explica qué es cada paquete. No bloquea el setup: si prefiere hacerlo después, recuérdale que la primera evaluación lo necesita.
+8. Cierra con: "Configuración lista. Corre `/diagnostico` para ubicarte en el roadmap."

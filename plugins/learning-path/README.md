@@ -27,9 +27,10 @@ Toma ese `.md` y genera `tutor-<slug>.zip`, un repo donde Claude Code actúa com
 - `CLAUDE.md` pedagógico — explica asumiendo cero conocimiento, y en cada sesión **se produce** algo verificable.
 - `roadmap/roadmap.yaml` — el currículo en estructura consultable.
 - `state/progress.json` versionado con git por el propio tutor.
-- Ejercicios con enunciado, lección, starter y tests. Código en inglés.
+- `roadmap/nucleos.yaml` — los tópicos agrupados en núcleos: lecciones del núcleo → examen de 1 h en notebook (0-5, aprueba con 3.5) → refuerzo y re-evaluación de lo flojo.
+- Ejercicios con enunciado, lección (markdown o notebook), starter y tests. Código en inglés.
 - Vault de Obsidian: una nota por tópico y por sesión, con grafo coloreado por estado.
-- 9 slash commands: `/setup`, `/diagnostico`, `/start-sesion`, `/end-sesion`, `/repaso`, `/estado`, `/fase`, `/config`, `/upgrade-agent`.
+- 9 slash commands: `/setup`, `/diagnostico`, `/start-sesion`, `/end-sesion`, `/evaluacion`, `/estado`, `/fase`, `/config`, `/upgrade-agent`.
 
 Valida el repo generado antes de empaquetar (`scripts/validate_repo.py`) y no entrega si quedan errores.
 
