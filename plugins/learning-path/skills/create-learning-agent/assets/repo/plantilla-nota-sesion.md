@@ -9,7 +9,7 @@ tags: [sesion]
 
 **Tópicos:** [[Nombre del tópico]] (estado_anterior → estado_nuevo), [[Otro tópico]] (...)
 
-**Ejercicio:** ruta en `ejercicios/` y qué se construyó, o "repaso/diagnóstico, sin ejercicio nuevo".
+**Ejercicio:** ruta en `ejercicios/` y qué se construyó, o "diagnóstico, sin ejercicio nuevo". En una evaluación: núcleo, intento, tabla `Tópico | Nota | Resultado` y veredicto (aprobado o refuerzo).
 
 **Errores clave:** los del día en una o dos líneas (el detalle vive en la nota de cada tópico).
 

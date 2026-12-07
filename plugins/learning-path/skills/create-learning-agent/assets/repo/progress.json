@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "setup": {
     "estado": "pendiente",
     "remote": null,
@@ -13,6 +13,7 @@
     "notas": []
   },
   "gates_fase": {},
+  "nucleos": {},
   "posicion_actual": null,
   "pendiente": null,
   "fortalezas": [],
@@ -22,12 +23,13 @@
   "ultima_sesion": null,
   "_reglas": [
     "Todo topico ausente de 'topicos' esta en status no_visto",
-    "Estados validos: visto, aprendido, dominado",
+    "Estados validos: visto, aprendido, dominado. dominado solo al aprobar la evaluacion del nucleo con nota >= 3.5 en ese topico (o por nivel experto en /diagnostico)",
     "Niveles validos: nulo, bajo, medio, alto, experto. Los asigna el tutor en /diagnostico a partir de preguntas puntuales y ejercicios, nunca por autoevaluacion del estudiante",
-    "Cada entrada de 'topicos' lleva status y nivel; ejemplo: \"f1.git-basico\": {\"status\": \"visto\", \"nivel\": \"medio\"}",
-    "Solo el tutor escribe este archivo, en /end-sesion y en los cierres de /diagnostico y /repaso (ver CLAUDE.md)",
+    "Cada entrada de 'topicos' lleva status y nivel, y 'nota' (ultima nota de evaluacion, 0.0-5.0, o null); ejemplo: \"f1.git-basico\": {\"status\": \"visto\", \"nivel\": \"medio\", \"nota\": null}. Un 'next_review' heredado de versiones anteriores se ignora",
+    "Solo el tutor escribe este archivo, en /end-sesion y en el cierre de /diagnostico (ver CLAUDE.md)",
     "setup.estado lo escribe /setup tras el primer push exitoso; sin 'completado' no operan /start-sesion ni /diagnostico",
     "pendiente: null, o {topic_id, ejercicio, paso, siguiente} cuando /end-sesion deja un ejercicio a medias; /start-sesion lo retoma y lo limpia el siguiente /end-sesion",
-    "gates_fase: una entrada por fase que ya paso su gate de entrada, {estado, fecha, rutas, evidencia}. estado: en_curso | completado. Rutas validas por topico: saltar | expres | completo. Lo escribe /end-sesion al cerrar el gate; el cierre de /diagnostico escribe la fase donde aterriza con origen: diagnostico. Una fase sin entrada aqui dispara su gate en el proximo /start-sesion; las fases ya cerradas no reciben gate retroactivo"
+    "gates_fase: una entrada por fase que ya paso su gate de entrada, {estado, fecha, rutas, evidencia}. estado: en_curso | completado. Rutas validas por topico: saltar | expres | completo. Lo escribe /end-sesion al cerrar el gate; el cierre de /diagnostico escribe la fase donde aterriza con origen: diagnostico. Una fase sin entrada aqui dispara su gate en el proximo /start-sesion; las fases ya cerradas no reciben gate retroactivo",
+    "nucleos: una entrada por nucleo de roadmap/nucleos.yaml que ya empezo, {estado, intentos, refuerzo}. estado: en_curso | refuerzo | aprobado. intentos: [{n, fecha, notebook, notas: {topic_id: nota}, nota_global, aprobado, flojos: [topic_id]}]. refuerzo: null o {topicos: {topic_id: sesiones}, sesiones_hechas}. Un topico aprueba con nota >= 3.5; el nucleo, cuando todos sus topicos evaluados aprueban. Un nucleo sin entrada cuyos topicos estan todos en dominado cuenta como aprobado. Lo escribe /end-sesion"
   ]
 }
