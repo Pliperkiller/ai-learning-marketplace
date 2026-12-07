@@ -8,6 +8,25 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.1 — 2026-12-07
+
+**Cambios**
+- **Entorno reproducible en cualquier PC.** `entorno.json` (nuevo, en la raíz) declara la versión mínima de Python, los paquetes de pip, el kernel de Jupyter del repo y las herramientas del sistema (con `desde: fN` para las que se usan en fases futuras). `scripts/entorno.py` (nuevo, solo librería estándar, corre en un PC recién clonado) lo verifica al inicio de CADA conversación: crea `.venv` si falta o está rota, instala los paquetes del motor (jupyter, nbformat, nbclient, ipykernel, pyyaml) y los de `entorno.json` que falten o no cumplan su versión, registra el kernel en esa máquina apuntando a la `.venv`, y comprueba las herramientas. Reporta `OK` / `INSTAL` / `LUEGO` / `FALTA` y sale con 1 si algo necesita a una persona. Motivo: el repo se clona en varios PCs y las sesiones fallaban a mitad de camino por una librería instalada solo en el otro.
+- `CLAUDE.md`: paso de entorno en "Al inicio de CUALQUIER conversación" (mientras haya un `FALTA` no se abre `/start-sesion` ni `/evaluacion`), sección nueva "Entorno: el repo funciona en cualquier PC" (todo Python corre con la `.venv`; cada librería o herramienta nueva se registra en `entorno.json` antes de usarla, y `/end-sesion` la commitea), los notebooks llevan en `kernelspec` el kernel del repo, y una regla nueva en "Lo que NUNCA haces".
+- `/setup` corre el script en vez de pedir instalaciones a mano; `/start-sesion` y `/evaluacion` lo corren antes de empezar. `README.md`: requisitos reducidos a Git, Claude Code y Python 3.10+. `.gitignore`: `.venv/`.
+- `scripts/validate_repo.py` exige `entorno.json` (schema: `python`, `kernel`, `paquetes`, `herramientas` con `nombre` y `comando`, `desde` con forma `f<n>`) y `scripts/entorno.py`. `entorno.json` pasa a la zona del estudiante; `scripts/entorno.py` es motor.
+
+**Huellas**: existen `entorno.json` y `scripts/entorno.py`. Desde 3.0 manda el manifest: esto es solo respaldo.
+
+**Migración desde 4.0**
+- `crear` `scripts/entorno.py` (motor).
+- `crear` `entorno.json` desde `entorno.template.json` con las reglas de §3.5 del protocolo: `kernel` = `tutor-<SLUG>`, `paquetes` = las librerías de pip de las fases ya recorridas hasta `posicion_actual`, `herramientas` = git más los programas del sistema que pide el roadmap, cada uno con `desde` = primera fase que lo usa. Va completo en el plan para que el estudiante lo corrija; una vez creado es zona del estudiante.
+- `reemplazar` `CLAUDE.md`, `README.md`, `.gitignore` (añade `.venv/`), `.claude/commands/setup.md`, `start-sesion.md`, `evaluacion.md`, `upgrade-agent.md`.
+- `state/progress.json`: sin cambios de schema (sigue en v4) y sin tocar ningún dato.
+- Tras commitear el upgrade, corre `scripts/entorno.py` (`.venv/` está ignorada, no entra al commit) para dejar lista la máquina actual, y dile al estudiante que en cualquier PC donde clone el repo el tutor hará lo mismo al inicio de la conversación.
+
+---
+
 ## 4.0 — 2026-12-07
 
 **Cambios**
@@ -19,21 +38,18 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 - `state/progress.json` sube a schema v4: clave `nucleos` (`{nucleo_id: {estado, intentos, refuerzo}}`) y `nota` por tópico. `/end-sesion` es quien escribe el resultado de una evaluación y el plan de refuerzo.
 - Plantillas nuevas en `ejercicios/_plantilla/`: `leccion.ipynb`, `examen.ipynb`, `retroalimentacion.md`. Carpeta nueva `ejercicios/evaluaciones/`.
 - `/start-sesion` decide el tipo de sesión por el núcleo actual (lección, refuerzo, aviso de evaluación o capstone); `/end-sesion`, `/estado`, `/fase` y `/config` se adaptan; `/setup` verifica Jupyter (`nbformat`, `nbclient`); el gate de fase ya no escribe `next_review` y un tópico en `saltar` se evalúa en su núcleo como cualquier otro.
-- **Entorno en cualquier PC**: `entorno.json` (nuevo, en la raíz) declara la versión de Python, los paquetes de pip, el kernel de Jupyter y las herramientas del sistema (con `desde` para las de fases futuras). `scripts/entorno.py` (nuevo, solo librería estándar) lo verifica al inicio de CADA conversación: crea `.venv` si falta, instala lo que falte, registra el kernel en esa máquina y comprueba las herramientas. Mientras algo esté en `FALTA` no se abre sesión ni evaluación. El tutor registra en `entorno.json` cada librería o herramienta nueva antes de usarla, y todo Python corre con la `.venv` del repo. `/setup` lo corre en vez de pedir instalaciones a mano; `.venv/` va al `.gitignore`. Motivo: el repo se clona en varios PCs y la sesión fallaba a mitad de camino por una librería que solo estaba instalada en el otro.
-- `scripts/validate_repo.py` exige `entorno.json` (schema), `scripts/entorno.py`, `roadmap/nucleos.yaml` (cobertura, una fase por núcleo, tópicos consecutivos, orden), la clave `nucleos` con estados y notas válidos, `/evaluacion`, las plantillas nuevas (notebooks nbformat 4), y marca como error un `.claude/commands/repaso.md` superviviente. `roadmap/nucleos.yaml` y `ejercicios/evaluaciones/**` pasan a la zona del estudiante.
+- `scripts/validate_repo.py` exige `roadmap/nucleos.yaml` (cobertura, una fase por núcleo, tópicos consecutivos, orden), la clave `nucleos` con estados y notas válidos, `/evaluacion`, las plantillas nuevas (notebooks nbformat 4), y marca como error un `.claude/commands/repaso.md` superviviente. `roadmap/nucleos.yaml` y `ejercicios/evaluaciones/**` pasan a la zona del estudiante.
 
-**Huellas**: existe `.claude/commands/evaluacion.md` y no existe `repaso.md`; existen `entorno.json` y `scripts/entorno.py`; `state/progress.json` tiene `nucleos` y `version: 4`; existe `roadmap/nucleos.yaml`. Desde 3.0 manda el manifest: estas huellas son solo respaldo.
+**Huellas**: existe `.claude/commands/evaluacion.md` y no existe `repaso.md`; `state/progress.json` tiene `nucleos` y `version: 4`; existe `roadmap/nucleos.yaml`. Desde 3.0 manda el manifest: estas huellas son solo respaldo.
 
 **Migración desde 3.2**
 - `crear` `roadmap/nucleos.yaml`, derivado de `roadmap/roadmap.yaml` con las reglas de `references/roadmap-yaml-spec.md`. Es la única creación en zona del estudiante y va completa en el plan (núcleo, tópicos, foco) para que el estudiante la corrija antes de aprobar. El validador la reporta como aviso de archivo nuevo, no como error.
-- `crear` `entorno.json` (zona del estudiante una vez creado) desde `entorno.template.json` con las reglas de §3.5 del protocolo: `kernel` = `tutor-<SLUG>`, `paquetes` = las librerías de las fases ya recorridas, `herramientas` = git + las del roadmap con su `desde`. Va completo en el plan.
-- `crear` `scripts/entorno.py` (motor).
 - `crear` `.claude/commands/evaluacion.md`, `ejercicios/_plantilla/leccion.ipynb`, `ejercicios/_plantilla/examen.ipynb`, `ejercicios/_plantilla/retroalimentacion.md`, `ejercicios/evaluaciones/.gitkeep`.
 - `eliminar` `.claude/commands/repaso.md`. Si una personalización de `/config` tocaba `/repaso` o la repetición espaciada, es **conflicto**: el plan lo explica y el estudiante decide (lo normal es descartarla, porque el mecanismo desaparece).
-- `reemplazar` `CLAUDE.md`, `README.md`, `.gitignore` (añade `.venv/` y `.ipynb_checkpoints/`), `ejercicios/README.md`, `material/sesiones/_plantilla.md`, `.claude/commands/start-sesion.md`, `end-sesion.md`, `estado.md`, `fase.md`, `config.md`, `setup.md`, `upgrade-agent.md`.
+- `reemplazar` `CLAUDE.md`, `README.md`, `.gitignore` (añade `.ipynb_checkpoints/`), `ejercicios/README.md`, `material/sesiones/_plantilla.md`, `.claude/commands/start-sesion.md`, `end-sesion.md`, `estado.md`, `fase.md`, `config.md`, `setup.md`, `upgrade-agent.md`.
 - `state/progress.json`: `añadir clave` `nucleos: {}`; `version` (→ 4) y `_reglas` se reemplazan por los del asset. **Ningún dato del estudiante se toca**: los `next_review` existentes dentro de `topicos` se quedan como historia (el tutor los ignora) y no se añade `nota` a tópicos ya existentes (ausente equivale a `null`). Lo mismo con `repaso_proximo` en el frontmatter de las notas, si existe.
 - **Sin evaluación retroactiva obligatoria**: un núcleo con todos sus tópicos en `dominado` cuenta como aprobado sin entrada en `nucleos`. Los núcleos anteriores al de `posicion_actual` que tengan tópicos solo en `aprendido` quedan "sin evaluar": no bloquean nada, `/estado` los lista y el estudiante puede presentarlos cuando quiera con `/evaluacion <nucleo_id>`. El núcleo de `posicion_actual` sigue el flujo nuevo: sus tópicos ya en `aprendido` esperan a los demás, y al completarse viene su evaluación. Dilo en el plan.
-- Tras commitear el upgrade, corre `scripts/entorno.py` (fuera del commit: `.venv/` está ignorada) para dejar la máquina actual lista, y dile al estudiante que en cada PC donde clone el repo el tutor hará lo mismo al inicio de la conversación.
+- Jupyter: el upgrade no instala software. El plan avisa que las evaluaciones necesitan `jupyter`, `nbformat`, `nbclient` e `ipykernel`, y la primera `/evaluacion` lo comprueba antes de arrancar el tiempo.
 
 ---
 
