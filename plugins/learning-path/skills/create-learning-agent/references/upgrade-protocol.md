@@ -47,7 +47,7 @@ Usa el mismo mapa origen → destino del Paso 1 de `SKILL.md` (`entorno.py` → 
 `assets/repo/progress.json`, `plantilla-nota-topico.md` y `entorno.template.json` NO son destinos de reemplazo: son la fuente de los valores por defecto para las migraciones aditivas (3.5). `state/agente.json` tampoco se copia ni se reemplaza nunca (perdería las personalizaciones): se crea o actualiza campo a campo en el paso 4.5.
 
 ### 3.4 Personalizaciones
-Un upgrade que borra un ajuste que el estudiante pidió con `/config` es peor que no actualizar. Dos fuentes:
+Un upgrade que borra un ajuste que el estudiante pidió con `/config-learning-agent` es peor que no actualizar. Dos fuentes:
 1. **Manifest** (`personalizaciones[]`): cada entrada se **re-aplica sobre la versión nueva del archivo** ("rebase" del ajuste, no merge de texto): localiza en la plantilla nueva la sección o regla que describe `detalle` y aplica el mismo cambio. Si esa sección ya no existe o la versión nueva la reescribió con otra lógica (p. ej. el ajuste tocaba `/break` y `/break` desapareció), márcala como **conflicto** en el plan: explica por qué y propón qué hacer; el estudiante decide.
 2. **Sin manifest o para ajustes no registrados**: diff semántico del archivo actual contra la plantilla nueva instanciada. Son candidatas a personalización las secciones, reglas, filas de tabla o frases que están en el archivo actual, no están en la plantilla nueva y no figuran en el changelog como eliminadas o reescritas. Cada candidata va al plan como hipótesis con decisión propuesta (`conservar` por defecto); el estudiante confirma o descarta. Lo que se confirme se registra en el manifest nuevo con `detalle` preciso, para que el siguiente upgrade ya no tenga que adivinar.
 

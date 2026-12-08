@@ -71,7 +71,7 @@ La primera sesión de cada fase nueva es distinta: es el **gate de entrada**. En
 | `/evaluacion` | Examen del núcleo actual: notebook de 1 h + 15 min para entregar, calificado de 0 a 5 (`/evaluacion <núcleo>` para uno anterior sin evaluar). Se cierra con `/end-sesion` |
 | `/estado` | Resumen de progreso, solo lectura |
 | `/fase` | Estado de una fase (con la ruta que el gate asignó a cada tópico) + fecha tentativa de cierre según tu ritmo |
-| `/config` | Ajustar el tutor (commands, roadmap, reglas) y publicar el cambio |
+| `/config-learning-agent` | Ajustar el tutor (commands, roadmap, reglas) y publicar el cambio |
 | `/upgrade-agent <ruta>` | Actualizar el motor del tutor a una versión nueva de la skill: primero un plan en `docs/upgrades/`, aplica solo con tu `aprobado` |
 
 ## Estructura
@@ -121,7 +121,7 @@ claude
 # 3. Lee el plan en docs/upgrades/<fecha>-v<actual>-a-v<nueva>.md y responde "aprobado" (o pide cambios)
 ```
 
-Se actualiza el **motor** (commands, `CLAUDE.md`, plantillas, comportamientos) conservando tus ajustes de `/config`. No se tocan el roadmap, tu progreso, tus notas ni tus ejercicios. Cada upgrade queda como commit + tag `agente-v<versión>`, así que se revierte con `git revert`.
+Se actualiza el **motor** (commands, `CLAUDE.md`, plantillas, comportamientos) conservando tus ajustes de `/config-learning-agent`. No se tocan el roadmap, tu progreso, tus notas ni tus ejercicios. Cada upgrade queda como commit + tag `agente-v<versión>`, así que se revierte con `git revert`.
 
 ## Reglas del juego (resumen)
 

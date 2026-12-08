@@ -32,9 +32,9 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 COMMANDS = ["setup", "start-sesion", "end-sesion", "diagnostico", "evaluacion",
-            "estado", "fase", "config", "upgrade-agent"]
-# Commands removed by a previous engine version: must not survive an upgrade.
-STALE_COMMANDS = {"break": "2.2", "sesion": "2.2", "repaso": "4.0"}
+            "estado", "fase", "config-learning-agent", "upgrade-agent"]
+# Commands removed or renamed by a previous engine version: must not survive an upgrade.
+STALE_COMMANDS = {"break": "2.2", "sesion": "2.2", "repaso": "4.0", "config": "4.2"}
 TIPOS = {"codigo", "mixto", "conceptual"}
 GATE_ESTADOS = {"en_curso", "completado"}
 RUTAS = {"saltar", "expres", "completo"}
