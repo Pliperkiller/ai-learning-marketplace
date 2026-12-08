@@ -94,7 +94,7 @@ tutor-{{SLUG}}/
 │   ├── .obsidian/         # config del vault (grafo coloreado por estado), versionada
 │   ├── fase-N/            # una nota por tópico, con wikilinks y frontmatter
 │   └── sesiones/          # una nota-bitácora por sesión (hubs del grafo)
-├── ejercicios/            # lecciones (.md o .ipynb), enunciados, esqueletos, tests y tus soluciones
+├── ejercicios/            # lecciones (notebooks), enunciados, esqueletos, tests y tus soluciones
 │   ├── evaluaciones/      # un examen por núcleo e intento, con tu entrega y la retroalimentación
 │   └── _plantilla/        # formato estándar de lección, ejercicio y examen
 └── labs/                  # infraestructura local para ejercicios (si aplica)
@@ -126,7 +126,7 @@ Se actualiza el **motor** (commands, `CLAUDE.md`, plantillas, comportamientos) c
 ## Reglas del juego (resumen)
 
 - **Aquí se produce**: cada tópico exige trabajo tuyo; el tutor lo ejecuta o revisa — no acepta "ya lo hice".
-- La teoría no llega por el chat: cada tópico nuevo trae su lección (contenido + preguntas), en `leccion.md` o, si el tópico se aprende ejecutando Python, en `leccion.ipynb`. La lees en tu editor y respondes las preguntas en el chat.
+- La teoría no llega por el chat: cada tópico nuevo trae su lección (contenido + preguntas), en un notebook `leccion.ipynb`. La lees y ejecutas celda a celda en tu editor (también los comandos de terminal, desde celdas `!`) y respondes las preguntas en el chat.
 - Al entrar a una fase nueva el tutor te reta antes de enseñarte: lo que resuelvas se salta, lo que falles se enseña completo. El capstone de la fase no se salta nunca.
 - `dominado` solo se gana aprobando la evaluación del núcleo con **3.5 o más** en ese tópico.
 - `state/progress.json` lo escribe únicamente el tutor, en `/end-sesion`.

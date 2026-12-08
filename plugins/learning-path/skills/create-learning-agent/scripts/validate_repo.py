@@ -48,12 +48,13 @@ REQUIRED_FILES = [
     "state/progress.json", "state/agente.json",
     "material/README.md", "material/.obsidian/app.json", "material/.obsidian/graph.json",
     "material/sesiones/_plantilla.md",
-    "ejercicios/README.md", "ejercicios/_plantilla/leccion.md",
+    "ejercicios/README.md",
     "ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb",
     "ejercicios/_plantilla/retroalimentacion.md",
     "ejercicios/_plantilla/enunciado.md", "labs/README.md",
     "roadmap/nucleos.yaml", "entorno.json", "scripts/entorno.py",
 ]
+STALE_FILES = {"ejercicios/_plantilla/leccion.md": "4.4 (toda lección es leccion.ipynb)"}
 TEMPLATE_NOTEBOOKS = ["ejercicios/_plantilla/leccion.ipynb", "ejercicios/_plantilla/examen.ipynb"]
 # Student zone: any change against --diff-base is an error, except the two
 # hybrid patterns checked semantically below.
@@ -114,6 +115,9 @@ def check_files(repo):
     for stale, since in STALE_COMMANDS.items():
         if (repo / ".claude/commands" / f"{stale}.md").exists():
             err(f".claude/commands/{stale}.md no existe desde {since}: debe eliminarse")
+    for stale, since in STALE_FILES.items():
+        if (repo / stale).exists():
+            err(f"{stale} no existe desde {since}: debe eliminarse")
 
 
 def check_template_notebooks(repo):

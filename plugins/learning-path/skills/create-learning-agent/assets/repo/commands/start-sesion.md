@@ -18,6 +18,6 @@ Antes de todo, `python3 scripts/entorno.py` (en Windows `py scripts\entorno.py`)
 
 Si hay cambios sin commit de una sesión anterior, ejecuta primero el protocolo /end-sesion sobre ellos. Si hay una evaluación sin cerrar (carpeta de intento con `tiempos.json` y sin `retroalimentacion.md`), retómala con el protocolo /evaluacion.
 
-La teoría del tópico del día no va en el chat: escríbela en `ejercicios/fase-N/<topic_id>/leccion.md` o `leccion.ipynb` (formatos en `ejercicios/_plantilla/`; notebook cuando el tópico se aprende ejecutando Python, markdown cuando vive en terminal o configuración) asumiendo cero conocimiento previo — sin saltar pasos, definiendo cada término y explicando cada línea de la demo — y en el chat solo pide leerla y responder las preguntas ahí mismo.
+La teoría del tópico del día no va en el chat: escríbela en `ejercicios/fase-N/<topic_id>/leccion.ipynb` (plantilla en `ejercicios/_plantilla/`; siempre notebook: en tópicos de terminal o configuración, los comandos van en celdas `!` y los archivos se crean con `%%writefile`, ver "Lecciones y ejercicios en notebook" en CLAUDE.md) asumiendo cero conocimiento previo — sin saltar pasos, definiendo cada término y explicando cada línea de la demo — y en el chat solo pide leerla, ejecutarla y responder las preguntas ahí mismo.
 
 Cuando el ejercicio esté resuelto, pasen ~30 min, o el estudiante deba irse, indícale: "Corre `/end-sesion` para cerrar y guardar el progreso."
