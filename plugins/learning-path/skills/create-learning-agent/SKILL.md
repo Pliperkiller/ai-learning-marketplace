@@ -2,7 +2,7 @@
 name: create-learning-agent
 description: 'Convierte un roadmap de estudio (.md) presente en la sesión en un repo-tutor completo en .zip para Claude Code: CLAUDE.md pedagógico, roadmap.yaml, núcleos de evaluación con examen en notebook, progreso versionado con git, vault de Obsidian, ejercicios con tests, lecciones por tópico (markdown o notebook), gate de entrada por fase y nueve slash commands (setup, diagnóstico, sesiones, evaluación, estado, config y upgrade). Úsala cuando el usuario invoque /learning-path:create-learning-agent, pida convertir un roadmap en un tutor o agente de estudio, o pregunte cómo actualizar un repo-tutor ya generado. Es el paso 2 del flujo que inicia generate-study-roadmap.'
 metadata:
-  version: "4.1"
+  version: "4.2"
 ---
 
 # Create Learning Agent
@@ -44,7 +44,7 @@ tutor-<slug>/
 ├── ejercicios/evaluaciones/.gitkeep
 ├── labs/README.md
 └── .claude/commands/          # setup.md, start-sesion.md, end-sesion.md, diagnostico.md,
-                               # evaluacion.md, estado.md, fase.md, config.md, upgrade-agent.md
+                               # evaluacion.md, estado.md, fase.md, config-learning-agent.md, upgrade-agent.md
 ```
 
 Proceso:
@@ -103,7 +103,7 @@ Los repos no heredan los cambios de esta skill: se actualizan con su propio comm
 2. En el repo: `claude`, entrar en plan mode (Shift+Tab, recomendado) y `/upgrade-agent ~/Downloads`.
 3. Revisar el plan en `docs/upgrades/<fecha>-v<actual>-a-v<nueva>.md` y responder `aprobado` (o pedir cambios).
 
-Se actualiza el motor (commands, `CLAUDE.md`, plantillas, comportamientos) conservando las personalizaciones de `/config`; el roadmap, el progreso, las notas y los ejercicios no se tocan. **Repos anteriores a 3.0** (sin `/upgrade-agent`): copiar `assets/repo/commands/upgrade-agent.md` de esta skill a `.claude/commands/` del repo y ejecutarlo (el command tolera que ese único archivo esté sin commit; lo commitea con el upgrade y lo deja en su versión definitiva). No hace falta leer el protocolo para generar un repo nuevo: solo lo usa el command.
+Se actualiza el motor (commands, `CLAUDE.md`, plantillas, comportamientos) conservando las personalizaciones de `/config-learning-agent`; el roadmap, el progreso, las notas y los ejercicios no se tocan. **Repos anteriores a 3.0** (sin `/upgrade-agent`): copiar `assets/repo/commands/upgrade-agent.md` de esta skill a `.claude/commands/` del repo y ejecutarlo (el command tolera que ese único archivo esté sin commit; lo commitea con el upgrade y lo deja en su versión definitiva). No hace falta leer el protocolo para generar un repo nuevo: solo lo usa el command.
 
 ## Versionado y mantenimiento de esta skill
 

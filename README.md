@@ -54,7 +54,7 @@ Produce `tutor-<tema>.zip`. Descomprímelo, entra con Claude Code y:
 /start-sesion  # arranca la primera sesión
 ```
 
-De ahí en adelante el repo se maneja solo con sus propios commands: `/start-sesion`, `/end-sesion`, `/evaluacion`, `/estado`, `/fase`, `/config`, `/upgrade-agent`.
+De ahí en adelante el repo se maneja solo con sus propios commands: `/start-sesion`, `/end-sesion`, `/evaluacion`, `/estado`, `/fase`, `/config-learning-agent`, `/upgrade-agent`.
 
 ### Actualizar un tutor ya generado
 

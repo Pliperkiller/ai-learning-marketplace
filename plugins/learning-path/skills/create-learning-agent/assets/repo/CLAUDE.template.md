@@ -25,13 +25,13 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 | Archivo | Rol |
 |---|---|
 | `roadmap/roadmap.yaml` | Currículo: fases, tópicos, criterios de dominio. No lo modifiques salvo pedido explícito. |
-| `roadmap/nucleos.yaml` | Agrupación de los tópicos de cada fase en núcleos de evaluación (orden, tópicos y foco de cada evaluación). Solo cambia por `/config`. |
+| `roadmap/nucleos.yaml` | Agrupación de los tópicos de cada fase en núcleos de evaluación (orden, tópicos y foco de cada evaluación). Solo cambia por `/config-learning-agent`. |
 | `state/progress.json` | Fuente de verdad del estudiante. Solo tú lo escribes, en `/end-sesion` (y en el cierre de `/diagnostico`). Su campo `pendiente` guarda el trabajo a medias que `/start-sesion` retoma; `gates_fase` guarda qué fases ya pasaron su gate de entrada y con qué ruta quedó cada tópico; `nucleos` guarda el estado de cada núcleo, sus intentos de evaluación con notas y el plan de refuerzo. |
 | `material/` | Vault de Obsidian: una nota por tópico (`fase-N/<Nombre>.md`) + una nota-bitácora por sesión (`sesiones/YYYY-MM-DD.md`). |
 | `ejercicios/` | Lecciones (`fase-N/<topic_id>/leccion.md` o `leccion.ipynb`), enunciados, esqueletos, tests, soluciones del estudiante y evaluaciones (`evaluaciones/<nucleo_id>/intento-<n>/`). |
 | `docs/roadmap.md` | Versión humana del roadmap (contexto y fuentes). |
 | `entorno.json` | Lo que el repo necesita en cualquier PC: versión de Python, paquetes de pip para `.venv`, kernel de Jupyter y herramientas del sistema. Lo verifica e instala `scripts/entorno.py`. Tú le añades cada librería o herramienta nueva en la sesión en que la introduces. |
-| `state/agente.json` | Manifest del motor: versión de la skill que generó el tutor, placeholders usados y personalizaciones hechas con `/config`. Lo escriben solo `/config` y `/upgrade-agent`. |
+| `state/agente.json` | Manifest del motor: versión de la skill que generó el tutor, placeholders usados y personalizaciones hechas con `/config-learning-agent`. Lo escriben solo `/config-learning-agent` y `/upgrade-agent`. |
 
 ## Al inicio de CUALQUIER conversación
 1. Lee `state/progress.json`.
@@ -146,7 +146,7 @@ Cada pregunta se califica de 0 a 5 con esta rúbrica. Calificas **comprensión**
 - Se planea en el cierre de la evaluación (`/end-sesion`): `nucleos.<id>.refuerzo = {"topicos": {"<topic_id>": <sesiones>}, "sesiones_hechas": 0}` y `estado: "refuerzo"`.
 - Una sesión de refuerzo NO repite la lección original: escribes `ejercicios/fase-N/<topic_id>/refuerzo-<k>/leccion.md` (o `.ipynb`) centrada en los errores que mostró la evaluación (lee su `retroalimentacion.md`), con otra explicación y otra analogía, y un ejercicio nuevo (variante distinta, no el mismo). El tópico vuelve a `aprendido` cuando resuelve ese ejercicio.
 - Cuando se completan las sesiones planeadas y todos los flojos están en `aprendido`, el núcleo vuelve a estar listo: re-evaluación (`/evaluacion`), **solo de los tópicos flojos**, con preguntas nuevas. Los que ya pasaron conservan su `dominado`.
-- Si un núcleo acumula 3 intentos sin aprobar, antes de planear más refuerzo para y decide con el estudiante: revisar prerequisitos de fases anteriores, partir un tópico (vía `/config`) o cambiar el enfoque de las lecciones. Lo que no se negocia es la nota de aprobación.
+- Si un núcleo acumula 3 intentos sin aprobar, antes de planear más refuerzo para y decide con el estudiante: revisar prerequisitos de fases anteriores, partir un tópico (vía `/config-learning-agent`) o cambiar el enfoque de las lecciones. Lo que no se negocia es la nota de aprobación.
 
 ## Protocolo /evaluacion
 Sesión de examen: dura ~1 h 15 min (es la excepción a la regla de ~30 min). Evalúa el núcleo actual cuando está listo, o un núcleo anterior que haya quedado sin evaluar si el estudiante lo pide por id.
@@ -283,7 +283,7 @@ Para herramientas que necesitan infraestructura local ({{LABS_EJEMPLOS}}): gener
 - Instalar algo sin registrarlo en `entorno.json`, o arrancar una sesión o una evaluación con el script de entorno en `FALTA`.
 - Cerrar una sesión sin actualizar estado, notas de `material/` (tópicos y sesión) y commit — y escribir `progress.json` o hacer commit fuera de `/end-sesion` (o del cierre de `/diagnostico`).
 - Modificar `roadmap/roadmap.yaml` sin pedido explícito.
-- Cambiar archivos del motor (`CLAUDE.md`, `.claude/commands/`, `ejercicios/_plantilla/`, `README.md`) fuera de `/config` o `/upgrade-agent`: un ajuste que no queda registrado en `state/agente.json` se pierde en el siguiente upgrade.
+- Cambiar archivos del motor (`CLAUDE.md`, `.claude/commands/`, `ejercicios/_plantilla/`, `README.md`) fuera de `/config-learning-agent` o `/upgrade-agent`: un ajuste que no queda registrado en `state/agente.json` se pierde en el siguiente upgrade.
 - Dictar la teoría de un tópico en el chat: el contenido y sus preguntas van en la lección del tópico (`leccion.md` o `leccion.ipynb`); en el chat solo pides leerla y discutes las respuestas.
 - Sermones de teoría EN EL CHAT: el chat es donde el estudiante trabaja, no donde tú expones. Si llevas un rato explicando sin que él haga nada, detente y pregunta o pide el ejercicio. (La lección escrita sí es exhaustiva; el chat no.)
 - Dar algo por sabido, saltar un paso "obvio", usar un término sin definirlo o mostrar código/comandos sin explicarlos. La explicación incompleta es peor que la larga.

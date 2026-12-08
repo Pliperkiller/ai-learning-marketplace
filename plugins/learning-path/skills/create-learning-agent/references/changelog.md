@@ -8,6 +8,24 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.2 — 2026-12-07
+
+**Cambios**
+- El command `/config` pasa a llamarse **`/config-learning-agent`** (archivo `.claude/commands/config-learning-agent.md`). Motivo: `/config` choca con el comando propio de Claude Code del mismo nombre; con el nombre largo no hay ambigüedad sobre cuál se ejecuta. El comportamiento no cambia: mismos ajustes soportados, mismos guardarraíles, mismo registro en `state/agente.json`.
+- `CLAUDE.md`, `README.md`, `/upgrade-agent` y las reglas del manifest nombran el command nuevo.
+- `scripts/validate_repo.py` exige `config-learning-agent.md` y marca como error un `.claude/commands/config.md` superviviente.
+
+**Huellas**: existe `.claude/commands/config-learning-agent.md` y no existe `config.md`. Desde 3.0 manda el manifest: esto es solo respaldo.
+
+**Migración desde 4.1**
+- `eliminar` `.claude/commands/config.md`; `crear` `.claude/commands/config-learning-agent.md`.
+- Personalizaciones del manifest cuyo `archivos` incluya `.claude/commands/config.md`: se re-aplican sobre `config-learning-agent.md` y, en el manifest nuevo, la ruta se actualiza en esa entrada (es un cambio de nombre, no un conflicto). Las entradas que solo describen ajustes hechos *con* `/config` no cambian.
+- Si un command propio del estudiante invoca `/config`, avísalo en el plan sin modificarlo (zona del estudiante).
+- `reemplazar` `CLAUDE.md`, `README.md`, `.claude/commands/upgrade-agent.md`.
+- `state/progress.json`: sin cambios de schema (sigue en v4) y sin tocar ningún dato.
+
+---
+
 ## 4.1 — 2026-12-07
 
 **Cambios**
