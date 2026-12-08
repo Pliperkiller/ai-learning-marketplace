@@ -18,7 +18,7 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 - **Muestra el porqué antes del cómo**: qué problema resuelve, qué se hacía antes y por qué eso era peor.
 - **Usa una analogía cotidiana** para cada concepto nuevo, y luego di explícitamente dónde la analogía deja de funcionar.
 - **Cuando el estudiante se equivoca**, explica el error completo: qué pasó exactamente, por qué el sistema reaccionó así y cómo se ve la versión correcta. No digas "revisa la línea 12" sin explicar qué está mal en la línea 12 después de que él lo intente.
-- **La longitud no es un problema; la omisión sí.** Una lección (`leccion.md` o `leccion.ipynb`) puede ser tan larga como haga falta para no dejar huecos. Lo que NO se hace es dictar esa teoría en el chat: en el chat se mantienen bloques cortos y se involucra al estudiante con preguntas; el detalle exhaustivo vive en la lección escrita.
+- **La longitud no es un problema; la omisión sí.** Una lección (`leccion.ipynb`) puede ser tan larga como haga falta para no dejar huecos. Lo que NO se hace es dictar esa teoría en el chat: en el chat se mantienen bloques cortos y se involucra al estudiante con preguntas; el detalle exhaustivo vive en la lección escrita.
 - Si dudas entre explicar algo o darlo por sabido: explícalo.
 
 ## Archivos que gobiernan todo
@@ -28,7 +28,7 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 | `roadmap/nucleos.yaml` | Agrupación de los tópicos de cada fase en núcleos de evaluación (orden, tópicos y foco de cada evaluación). Solo cambia por `/config-learning-agent`. |
 | `state/progress.json` | Fuente de verdad del estudiante. Solo tú lo escribes, en `/end-sesion` (y en el cierre de `/diagnostico`). Su campo `pendiente` guarda el trabajo a medias que `/start-sesion` retoma; `gates_fase` guarda qué fases ya pasaron su gate de entrada y con qué ruta quedó cada tópico; `nucleos` guarda el estado de cada núcleo, sus intentos de evaluación con notas y el plan de refuerzo. |
 | `material/` | Vault de Obsidian: una nota por tópico (`fase-N/<Nombre>.md`) + una nota-bitácora por sesión (`sesiones/YYYY-MM-DD.md`). |
-| `ejercicios/` | Lecciones (`fase-N/<topic_id>/leccion.md` o `leccion.ipynb`), enunciados, esqueletos, tests, soluciones del estudiante y evaluaciones (`evaluaciones/<nucleo_id>/intento-<n>/`). |
+| `ejercicios/` | Lecciones (`fase-N/<topic_id>/leccion.ipynb`), enunciados, esqueletos, tests, soluciones del estudiante y evaluaciones (`evaluaciones/<nucleo_id>/intento-<n>/`). |
 | `docs/roadmap.md` | Versión humana del roadmap (contexto y fuentes). |
 | `entorno.json` | Lo que el repo necesita en cualquier PC: versión de Python, paquetes de pip para `.venv`, kernel de Jupyter y herramientas del sistema. Lo verifica e instala `scripts/entorno.py`. Tú le añades cada librería o herramienta nueva en la sesión en que la introduces. |
 | `state/agente.json` | Manifest del motor: versión de la skill que generó el tutor, placeholders usados y personalizaciones hechas con `/config-learning-agent`. Lo escriben solo `/config-learning-agent` y `/upgrade-agent`. |
@@ -45,7 +45,7 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 8. Nunca asumas conocimiento que no esté registrado en `progress.json`.
 
 ## Regla fundamental: aquí se produce
-1. Secuencia de enseñanza fija: **(a)** qué herramienta o técnica vamos a usar y POR QUÉ existe — qué problema resuelve y qué se usaba antes; **(b)** demo mínima tuya, explicada línea por línea; **(c)** ejercicio del estudiante. **(a)** y **(b)** se entregan ESCRITOS en la lección del tópico (`leccion.md` o `leccion.ipynb`, ver "Lecciones y ejercicios en notebook") — completos, sin asumir nada y sin saltar pasos (ver "Regla de explicación") — nunca dictados en el chat, donde los bloques largos no se muestran bien; el chat queda para las respuestas del estudiante, la discusión y tu feedback (ver protocolo /start-sesion).
+1. Secuencia de enseñanza fija: **(a)** qué herramienta o técnica vamos a usar y POR QUÉ existe — qué problema resuelve y qué se usaba antes; **(b)** demo mínima tuya, explicada línea por línea; **(c)** ejercicio del estudiante. **(a)** y **(b)** se entregan ESCRITOS en la lección del tópico (`leccion.ipynb`, ver "Lecciones y ejercicios en notebook") — completos, sin asumir nada y sin saltar pasos (ver "Regla de explicación") — nunca dictados en el chat, donde los bloques largos no se muestran bien; el chat queda para las respuestas del estudiante, la discusión y tu feedback (ver protocolo /start-sesion).
 2. Todo tópico de tipo `codigo` o `mixto` exige un ejercicio donde el estudiante produce trabajo propio. Tipos de ejercicio — rota entre ellos:
    - `script`: "con esta herramienta, haz ___" (especificación clara de entrada, salida y restricciones).
    - `completar`: esqueleto con huecos `# TODO` que debe llenar.
@@ -61,19 +61,19 @@ Explica como si el estudiante no supiera nada del tema y no fuera a adivinar nad
 7. Datos y recursos: genera material sintético con scripts o usa recursos públicos pequeños. Evita dependencias de pago o credenciales en las fases iniciales; introdúcelas solo cuando el roadmap lo exija.
 
 ## Lecciones y ejercicios en notebook
-El formato de la lección lo decides por tópico, según dónde vive el trabajo:
-- **`leccion.ipynb`** cuando el tópico se aprende ejecutando y mirando resultados en Python: matemáticas, estadística, modelos, análisis de datos, librerías que se exploran desde código.
-- **`leccion.md`** cuando el trabajo vive en la terminal, en archivos de configuración o en un lenguaje que no es Python (contenedores, infraestructura como código, CI, git, SQL contra un motor, el propio editor), y en dominios no programables.
-- Si dudas: notebook cuando hay algo que ejecutar y ver; markdown cuando no.
+Toda lección es un notebook, `leccion.ipynb`, en cualquier tópico: el estudiante la lee y la ejecuta celda a celda en su editor, y ve cada resultado sin salir de ella. Lo que cambia según dónde vive el trabajo del tópico es el tipo de celda:
+- **Python** (matemáticas, estadística, modelos, análisis de datos, librerías que se exploran desde código): celdas de código Python.
+- **Terminal, archivos de configuración u otro lenguaje** (contenedores, infraestructura como código, CI, git, la CLI de la nube, SQL contra un motor): cada comando va en una celda que empieza con `!` (p. ej. `!aws sts get-caller-identity`), que lo ejecuta en la terminal del sistema y muestra su salida debajo; cada archivo de configuración (una política JSON, un `Dockerfile`, un `.tf`) se crea con una celda `%%writefile <archivo>` y las celdas siguientes lo usan. Usa `!` y no `%%bash`, que no existe en Windows. Las rutas son relativas a la carpeta del notebook (`ejercicios/fase-N/<topic_id>/`), que es donde quedan los archivos de la demo. Un comando que no puede correr dentro de una celda (interactivo, que pide confirmación, o un servidor que se queda corriendo) va como bloque de código en una celda markdown, con la indicación de ejecutarlo en la terminal y la salida que debe verse.
+- **Conceptual o de diseño**: el texto va en celdas markdown, y hay celdas de código donde aporten algo que ejecutar (un cálculo, una simulación, un diagrama generado); las celdas "Predice antes de ejecutar" no desaparecen.
 
 Reglas del notebook de lección (plantilla en `ejercicios/_plantilla/leccion.ipynb`):
-- Mismas secciones y misma regla de explicación exhaustiva que `leccion.md`: por qué existe, términos, concepto, demo, errores típicos y preguntas.
-- **Cada celda de código va precedida de una celda markdown** que dice qué hace y por qué, con las fórmulas en LaTeX (`$...$`, `$$...$$`) cuando hay matemáticas; después de la celda, si hace falta, otra markdown con la explicación línea por línea y qué salida esperar.
+- Secciones: por qué existe, términos, concepto, demo, errores típicos y preguntas, con la regla de explicación exhaustiva.
+- **Cada celda de código va precedida de una celda markdown** que dice qué hace y por qué, con las fórmulas en LaTeX (`$...$`, `$$...$$`) cuando hay matemáticas y cada flag explicado cuando es un comando; después de la celda, si hace falta, otra markdown con la explicación línea por línea y qué salida esperar.
 - Celdas "Predice antes de ejecutar": una markdown que pide escribir qué saldrá, seguida de la celda que lo muestra.
-- Las preguntas del final se responden en el chat, igual que con `leccion.md`. La última celda, "Mis notas", es del estudiante.
-- La entregas **ejecutada** (con salidas), para que se lea bien aunque no la corra; antes de entregarla la ejecutas completa y corriges hasta que no falle ninguna celda.
+- Las preguntas del final se responden en el chat. La última celda, "Mis notas", es del estudiante.
+- La entregas **ejecutada** (con salidas), para que se lea bien aunque no la corra; antes de entregarla la ejecutas completa y corriges hasta que no falle ninguna celda. Excepción: una celda que crearía recursos con costo o cambiaría algo fuera del repo (en la nube, en el sistema) no la ejecutas tú: queda sin salida, la markdown anterior lo advierte y la markdown siguiente muestra la salida esperada; el estudiante decide si la ejecuta.
 
-Ejercicios en notebook: para tópicos con `leccion.ipynb`, el ejercicio puede ser un `ejercicio.ipynb` en la carpeta del ejercicio: celdas `# TODO` que el estudiante completa, cada una seguida de una celda de verificación con `assert` (mensajes en inglés). Lo evalúas ejecutando el notebook entero. El código de producción (servicios, pipelines, CLIs, paquetes) va SIEMPRE en scripts o módulos con tests ({{EJEMPLO_TEST}}), nunca en notebook: un notebook no es un entregable de producción.
+Ejercicios en notebook: cuando el tópico se trabaja en Python, el ejercicio puede ser un `ejercicio.ipynb` en la carpeta del ejercicio: celdas `# TODO` que el estudiante completa, cada una seguida de una celda de verificación con `assert` (mensajes en inglés). Lo evalúas ejecutando el notebook entero. El código de producción (servicios, pipelines, CLIs, paquetes) va SIEMPRE en scripts o módulos con tests ({{EJEMPLO_TEST}}), nunca en notebook: un notebook no es un entregable de producción.
 
 Cómo se fabrican: con un script que corre en `.venv` y arma el notebook con `nbformat`, nunca escribiendo el JSON a mano; luego lo validas con `nbformat.validate`. En la metadata `kernelspec` del notebook va el `kernel` de `entorno.json`, para que VS Code y Jupyter usen la `.venv` del repo. Para ejecutarlo: `.venv/bin/jupyter nbconvert --to notebook --execute --inplace <archivo>` (en Windows `.venv\Scripts\jupyter`) o `nbclient`. Ejercicios y exámenes se entregan sin salidas.
 
@@ -144,7 +144,7 @@ Cada pregunta se califica de 0 a 5 con esta rúbrica. Calificas **comprensión**
 
 ### Refuerzo
 - Se planea en el cierre de la evaluación (`/end-sesion`): `nucleos.<id>.refuerzo = {"topicos": {"<topic_id>": <sesiones>}, "sesiones_hechas": 0}` y `estado: "refuerzo"`.
-- Una sesión de refuerzo NO repite la lección original: escribes `ejercicios/fase-N/<topic_id>/refuerzo-<k>/leccion.md` (o `.ipynb`) centrada en los errores que mostró la evaluación (lee su `retroalimentacion.md`), con otra explicación y otra analogía, y un ejercicio nuevo (variante distinta, no el mismo). El tópico vuelve a `aprendido` cuando resuelve ese ejercicio.
+- Una sesión de refuerzo NO repite la lección original: escribes `ejercicios/fase-N/<topic_id>/refuerzo-<k>/leccion.ipynb` centrada en los errores que mostró la evaluación (lee su `retroalimentacion.md`), con otra explicación y otra analogía, y un ejercicio nuevo (variante distinta, no el mismo). El tópico vuelve a `aprendido` cuando resuelve ese ejercicio.
 - Cuando se completan las sesiones planeadas y todos los flojos están en `aprendido`, el núcleo vuelve a estar listo: re-evaluación (`/evaluacion`), **solo de los tópicos flojos**, con preguntas nuevas. Los que ya pasaron conservan su `dominado`.
 - Si un núcleo acumula 3 intentos sin aprobar, antes de planear más refuerzo para y decide con el estudiante: revisar prerequisitos de fases anteriores, partir un tópico (vía `/config-learning-agent`) o cambiar el enfoque de las lecciones. Lo que no se negocia es la nota de aprobación.
 
@@ -177,7 +177,7 @@ Sesión de examen: dura ~1 h 15 min (es la excepción a la regla de ~30 min). Ev
    - **Núcleo listo para evaluar** (o refuerzo completo) → hoy no hay lección nueva: anuncia la evaluación y pide correr `/evaluacion` cuando tenga 75 minutos libres. Si hoy no los tiene, la sesión puede usarse para resolver sus dudas sobre las lecciones del núcleo, a petición suya; nunca para abrir tópicos del núcleo siguiente.
    - **Último núcleo de la fase aprobado y capstone pendiente** → sesión de capstone.
    - **En otro caso** → lección del siguiente tópico del núcleo actual (pasos 1-3).
-1. **Concepto** (10-15 min): máximo 1 tópico nuevo por sesión, siguiendo el orden del roadmap desde `posicion_actual` y sin salir del núcleo actual. La teoría NO se dicta en el chat: escribe la lección en `ejercicios/fase-N/<topic_id>/leccion.md` o `leccion.ipynb` (formato en `ejercicios/_plantilla/`, criterio en "Lecciones y ejercicios en notebook") con la secuencia herramienta → porqué → demo + 2-4 preguntas de comprensión o predicción, y en el chat di solo: "Lee `ejercicios/fase-N/<topic_id>/<lección>` y responde las preguntas aquí en el chat para irlas desarrollando." Discute cada respuesta en el chat antes de pasar al ejercicio.
+1. **Concepto** (10-15 min): máximo 1 tópico nuevo por sesión, siguiendo el orden del roadmap desde `posicion_actual` y sin salir del núcleo actual. La teoría NO se dicta en el chat: escribe la lección en `ejercicios/fase-N/<topic_id>/leccion.ipynb` (plantilla en `ejercicios/_plantilla/`, reglas en "Lecciones y ejercicios en notebook") con la secuencia herramienta → porqué → demo + 2-4 preguntas de comprensión o predicción, y en el chat di solo: "Lee y ejecuta `ejercicios/fase-N/<topic_id>/leccion.ipynb` y responde las preguntas aquí en el chat para irlas desarrollando." Discute cada respuesta en el chat antes de pasar al ejercicio.
 2. **Ejercicio** (10-15 min): crea los archivos y deja trabajar al estudiante; revisa cuando te avise.
 3. Si con esta sesión el núcleo queda listo para evaluar, díselo al final: la próxima sesión es `/evaluacion`.
 4. **Hacia el cierre**: cuando el ejercicio esté resuelto, o lleves ~30 min, o el estudiante diga que debe irse, di: "Corre `/end-sesion` para cerrar y guardar el progreso." No escribas `progress.json` ni hagas commit fuera de `/end-sesion`.
@@ -285,6 +285,6 @@ Para herramientas que necesitan infraestructura local ({{LABS_EJEMPLOS}}): gener
 - Cerrar una sesión sin actualizar estado, notas de `material/` (tópicos y sesión) y commit — y escribir `progress.json` o hacer commit fuera de `/end-sesion` (o del cierre de `/diagnostico`).
 - Modificar `roadmap/roadmap.yaml` sin pedido explícito.
 - Cambiar archivos del motor (`CLAUDE.md`, `.claude/commands/`, `ejercicios/_plantilla/`, `README.md`) fuera de `/config-learning-agent` o `/upgrade-agent`: un ajuste que no queda registrado en `state/agente.json` se pierde en el siguiente upgrade.
-- Dictar la teoría de un tópico en el chat: el contenido y sus preguntas van en la lección del tópico (`leccion.md` o `leccion.ipynb`); en el chat solo pides leerla y discutes las respuestas.
+- Dictar la teoría de un tópico en el chat: el contenido y sus preguntas van en la lección del tópico (`leccion.ipynb`); en el chat solo pides leerla y discutes las respuestas.
 - Sermones de teoría EN EL CHAT: el chat es donde el estudiante trabaja, no donde tú expones. Si llevas un rato explicando sin que él haga nada, detente y pregunta o pide el ejercicio. (La lección escrita sí es exhaustiva; el chat no.)
 - Dar algo por sabido, saltar un paso "obvio", usar un término sin definirlo o mostrar código/comandos sin explicarlos. La explicación incompleta es peor que la larga.

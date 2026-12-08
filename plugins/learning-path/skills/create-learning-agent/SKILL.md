@@ -1,8 +1,8 @@
 ---
 name: create-learning-agent
-description: 'Convierte un roadmap de estudio (.md) presente en la sesión en un repo-tutor completo en .zip para Claude Code: CLAUDE.md pedagógico, roadmap.yaml, núcleos de evaluación con examen en notebook, progreso versionado con git, vault de Obsidian, ejercicios con tests, lecciones por tópico (markdown o notebook), gate de entrada por fase y nueve slash commands (setup, diagnóstico, sesiones, evaluación, estado, config y upgrade). Úsala cuando el usuario invoque /learning-path:create-learning-agent, pida convertir un roadmap en un tutor o agente de estudio, o pregunte cómo actualizar un repo-tutor ya generado. Es el paso 2 del flujo que inicia generate-study-roadmap.'
+description: 'Convierte un roadmap de estudio (.md) presente en la sesión en un repo-tutor completo en .zip para Claude Code: CLAUDE.md pedagógico, roadmap.yaml, núcleos de evaluación con examen en notebook, progreso versionado con git, vault de Obsidian, ejercicios con tests, lecciones por tópico en notebook, gate de entrada por fase y nueve slash commands (setup, diagnóstico, sesiones, evaluación, estado, config y upgrade). Úsala cuando el usuario invoque /learning-path:create-learning-agent, pida convertir un roadmap en un tutor o agente de estudio, o pregunte cómo actualizar un repo-tutor ya generado. Es el paso 2 del flujo que inicia generate-study-roadmap.'
 metadata:
-  version: "4.3"
+  version: "4.4"
 ---
 
 # Create Learning Agent
@@ -38,7 +38,7 @@ tutor-<slug>/
 │   ├── sesiones/_plantilla.md
 │   └── fase-<n>/              # una nota semilla por tópico (ver Paso 1.8)
 ├── ejercicios/README.md
-├── ejercicios/_plantilla/     # leccion.md, leccion.ipynb, enunciado.md, starter.py, test_starter.py,
+├── ejercicios/_plantilla/     # leccion.ipynb, enunciado.md, starter.py, test_starter.py,
 │                              # examen.ipynb, retroalimentacion.md
 ├── ejercicios/diagnostico/.gitkeep
 ├── ejercicios/evaluaciones/.gitkeep

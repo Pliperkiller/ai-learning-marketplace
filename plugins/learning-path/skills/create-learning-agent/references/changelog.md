@@ -8,6 +8,25 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.4 — 2026-12-08
+
+**Cambios**
+- **Toda lección es un notebook (`leccion.ipynb`).** Antes el tutor elegía por tópico: notebook cuando se aprendía ejecutando Python, `leccion.md` cuando el trabajo vivía en la terminal, en configuración o en otro lenguaje. Ahora la lección siempre es interactiva y lo que cambia es el tipo de celda: en tópicos de terminal o configuración, cada comando va en una celda `!` (no `%%bash`, que no existe en Windows) que lo ejecuta y muestra la salida en el notebook, y cada archivo de configuración se crea con `%%writefile <archivo>` (rutas relativas a la carpeta del notebook); los comandos que no pueden correr en una celda (interactivos, servidores) van como bloque en markdown con la salida esperada. Los tópicos conceptuales llevan markdown y código donde aporte. Motivo: el estudiante lee, ejecuta y ve el resultado sin salir de la lección, en el entorno de Jupyter que el repo ya instala desde 4.1.
+- Nueva excepción a "la lección se entrega ejecutada": una celda que crearía recursos con costo o cambiaría algo fuera del repo (nube, sistema) no la ejecuta el tutor; queda sin salida, advertida, con la salida esperada en la markdown siguiente, y el estudiante decide.
+- Los ejercicios no cambian: el `ejercicio.ipynb` sigue siendo opción para tópicos que se trabajan en Python, y el código de producción sigue en scripts con pytest.
+- `ejercicios/_plantilla/leccion.md` se elimina; `ejercicios/_plantilla/leccion.ipynb` gana un ejemplo de celda `%%writefile` y otro de celda `!`. `/start-sesion`, `README.md` y `ejercicios/README.md` hablan solo de `leccion.ipynb`.
+- `scripts/validate_repo.py` deja de exigir `ejercicios/_plantilla/leccion.md` y marca como error que sobreviva.
+
+**Huellas**: no existe `ejercicios/_plantilla/leccion.md` y la sección "Lecciones y ejercicios en notebook" de `CLAUDE.md` empieza con "Toda lección es un notebook". Desde 3.0 manda el manifest: esto es solo respaldo.
+
+**Migración desde 4.3**
+- `eliminar` `ejercicios/_plantilla/leccion.md`; `reemplazar` `ejercicios/_plantilla/leccion.ipynb`, `CLAUDE.md`, `.claude/commands/start-sesion.md`, `README.md` y `ejercicios/README.md`.
+- Una personalización del manifest que ya pasaba todas las lecciones a notebook queda absorbida por esta versión: el plan lo dice y la entrada no se re-aplica (no es conflicto).
+- Las lecciones `leccion.md` ya escritas en `ejercicios/fase-*/` son contenido del estudiante: se conservan tal cual y no se convierten. Las lecciones nuevas y las de refuerzo salen en notebook.
+- `state/progress.json`: sin cambios de schema (sigue en v4) y sin tocar ningún dato.
+
+---
+
 ## 4.3 — 2026-12-08
 
 **Cambios**
