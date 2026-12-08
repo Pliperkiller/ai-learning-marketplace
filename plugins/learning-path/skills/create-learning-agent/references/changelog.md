@@ -8,6 +8,22 @@ Cada versión trae tres bloques: **Cambios** (qué gana el repo generado), **Hue
 
 ---
 
+## 4.3 — 2026-12-08
+
+**Cambios**
+- **El sondeo del `/diagnostico` se entrega en notebook.** En vez de 3 preguntas por mensaje en el chat, el tutor genera un notebook por fase, `ejercicios/diagnostico/sondeo-<fase_id>.ipynb` (con `nbformat`, el kernel del repo y sin salidas), con las 2-3 preguntas graduadas (reconocimiento, uso, matiz) de cada tópico de esa fase. Cada pregunta lleva debajo una celda de respuesta con metadata `{"tutor": {"pregunta", "topic_id", "grado"}}`. El estudiante lo responde completo ("no sé" o celda vacía = `no_sabe`) y avisa "listo"; el tutor lo lee por metadata, sin comentar respuestas, y aplica el corte por fase antes de generar el notebook de la siguiente. Motivo: con todas las preguntas de una fase a la vista el estudiante responde a su ritmo y de una sola vez, en vez de ir y venir en el chat, y aprovecha el entorno de Jupyter que el repo ya instala desde 4.1. El diagnóstico sigue sin enseñar, sigue prohibida la autoevaluación y sigue la regla de que sin ejercicio verificado nadie pasa de `medio`.
+- `/diagnostico` remite a ese formato.
+
+**Huellas**: el paso 1 del "Protocolo /diagnostico" de `CLAUDE.md` menciona `sondeo-<fase_id>.ipynb`. Desde 3.0 manda el manifest: esto es solo respaldo.
+
+**Migración desde 4.2**
+- `reemplazar` `CLAUDE.md` y `.claude/commands/diagnostico.md`.
+- Una personalización del manifest que ya movía el sondeo del diagnóstico a notebook queda absorbida por esta versión: el plan lo dice y la entrada no se re-aplica (no es conflicto).
+- Si `diagnostico.estado == "en_curso"`, las respuestas ya dadas en el chat se conservan; el siguiente notebook trae solo los tópicos sin sondear.
+- `state/progress.json`: sin cambios de schema (sigue en v4) y sin tocar ningún dato.
+
+---
+
 ## 4.2 — 2026-12-07
 
 **Cambios**
